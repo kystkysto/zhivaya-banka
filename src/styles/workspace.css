@@ -1,0 +1,957 @@
+/* =========================================================
+   ЗАКРЫТАЯ РАБОЧАЯ ЗОНА (ИНТЕРАКТИВНЫЙ ДНЕВНИК ДНИ 1–7)
+   ========================================================= */
+
+.workspace {
+  padding: 28px 0 40px;
+}
+
+/* Верхняя панель прогресса */
+.ws-hero {
+  padding: 26px 28px;
+  margin-bottom: 22px;
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.ws-hero__title {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  margin: 8px 0 8px;
+}
+
+.ws-hero__sub {
+  color: var(--ink-secondary);
+  font-size: 0.96rem;
+}
+
+.ws-progress-box {
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+}
+
+.ws-progress-box__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.ws-progress-bar {
+  height: 9px;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.ws-progress-bar__fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--sage) 100%);
+  border-radius: var(--radius-pill);
+  transition: width 0.35s var(--ease);
+}
+
+.ws-start-date {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+/* Быстрая навигация внутри рабочей зоны */
+.ws-subnav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.ws-subnav__btn {
+  padding: 9px 15px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  transition: all 0.16s ease;
+}
+
+.ws-subnav__btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
+
+/* Раскрываемый блок: Подготовка + Термометр кухни + Вводное видео */
+.prep-accordion {
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.prep-accordion__toggle {
+  width: 100%;
+  padding: 18px 24px;
+  background: transparent;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  text-align: left;
+}
+
+.prep-accordion__left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.prep-accordion__title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.prep-accordion__body {
+  padding: 0 24px 24px;
+  border-top: 1px solid var(--border);
+}
+
+.prep-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 22px;
+  padding-top: 20px;
+}
+
+.prep-checklist {
+  display: grid;
+  gap: 10px;
+}
+
+.prep-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: #FFFDF9;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.prep-item:hover {
+  border-color: var(--border-strong);
+}
+
+.prep-item.is-checked {
+  background: var(--sage-soft);
+  border-color: rgba(73, 106, 77, 0.35);
+}
+
+.prep-item input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--sage);
+  flex-shrink: 0;
+}
+
+.prep-item strong {
+  display: block;
+  font-size: 0.93rem;
+  margin-bottom: 2px;
+}
+
+.prep-item span {
+  display: block;
+  font-size: 0.83rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+/* Термометр кухни */
+.temp-widget {
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.temp-widget__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.temp-widget__val {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.temp-slider {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.temp-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  margin-top: -6px;
+}
+
+.temp-advice {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  font-size: 0.88rem;
+  display: grid;
+  gap: 8px;
+}
+
+.temp-advice__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--border);
+}
+
+/* Переключатель Дней 1–7 */
+.day-tabs {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.day-tab {
+  position: relative;
+  padding: 13px 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  text-align: center;
+  transition: all 0.18s var(--ease);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.day-tab:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.day-tab.is-active {
+  background: var(--bg-dark);
+  border-color: var(--bg-dark);
+  color: var(--ink-on-dark);
+  box-shadow: 0 10px 24px rgba(35, 26, 20, 0.2);
+}
+
+.day-tab.is-done:not(.is-active) {
+  background: var(--sage-soft);
+  border-color: rgba(73, 106, 77, 0.35);
+}
+
+.day-tab__num {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.day-tab__date {
+  font-size: 0.74rem;
+  opacity: 0.75;
+}
+
+.day-tab__badges {
+  display: flex;
+  gap: 4px;
+  margin-top: 2px;
+  min-height: 16px;
+}
+
+.day-tab__dot {
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+/* Карточка активного дня */
+.day-stage {
+  padding: 28px;
+  margin-bottom: 28px;
+}
+
+.day-stage__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 22px;
+}
+
+.day-stage__title {
+  font-size: clamp(1.5rem, 2.8vw, 2.05rem);
+  margin: 8px 0 4px;
+}
+
+.day-stage__subtitle {
+  color: var(--ink-secondary);
+  font-size: 0.97rem;
+}
+
+.day-stage__pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Блок «Что происходит в банке сегодня» */
+.jar-story {
+  background: linear-gradient(135deg, #FAF3E6 0%, #F4E7D3 100%);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  margin-bottom: 24px;
+}
+
+.jar-story__label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.jar-story__text {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  line-height: 1.58;
+  color: var(--ink-primary);
+}
+
+/* Сетка: Задание + Видео-ориентир */
+.day-content-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 901px) {
+  .day-content-grid .video-card {
+    position: sticky;
+    top: 84px;
+  }
+}
+
+.day-content-grid--single {
+  grid-template-columns: 1fr;
+}
+
+.task-box {
+  background: #FFFDF8;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 22px;
+}
+
+.task-box__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.task-box__head h3 {
+  font-size: 1.25rem;
+}
+
+.ingredients-list {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+
+.ingredient-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+}
+
+.ingredient-row__name {
+  font-size: 0.92rem;
+  color: var(--ink-primary);
+}
+
+.ingredient-row__amount {
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--accent-hover);
+  white-space: nowrap;
+}
+
+.steps-list {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 10px;
+  color: var(--ink-secondary);
+  font-size: 0.94rem;
+}
+
+.steps-list li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Маркеры нормы */
+.norm-box {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.norm-box__title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sage);
+  margin-bottom: 10px;
+}
+
+.norm-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.norm-row {
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+}
+
+.norm-row strong {
+  color: var(--ink-primary);
+}
+
+/* Видео-ориентир */
+.video-card {
+  background: var(--bg-dark);
+  color: var(--ink-on-dark);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid #3A2C22;
+  box-shadow: var(--shadow-soft);
+}
+
+.video-card__player {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #140F0C;
+  object-fit: cover;
+}
+
+.video-card__body {
+  padding: 16px 18px;
+}
+
+.video-card__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--ink-on-dark-muted);
+  margin-bottom: 6px;
+}
+
+.video-card__title {
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  color: var(--ink-on-dark);
+  margin-bottom: 6px;
+}
+
+.video-card__caption {
+  font-size: 0.86rem;
+  color: var(--ink-on-dark-muted);
+  line-height: 1.48;
+}
+
+.day-tip {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--amber-soft);
+  border: 1px solid rgba(185, 124, 36, 0.25);
+  font-size: 0.9rem;
+  color: #5E3F10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Чекбокс дня: кормление, рост, заметка */
+.day-checkin {
+  margin-top: 24px;
+  padding: 22px;
+  border-radius: var(--radius-md);
+  background: var(--bg-page);
+  border: 1px solid var(--border-strong);
+  display: grid;
+  gap: 18px;
+}
+
+.day-checkin.is-completed {
+  background: var(--sage-soft);
+  border-color: rgba(73, 106, 77, 0.42);
+}
+
+.checkin-toggle {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+}
+
+.checkin-toggle input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--sage);
+  flex-shrink: 0;
+}
+
+.checkin-toggle__title {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 600;
+}
+
+.checkin-toggle__sub {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--ink-secondary);
+}
+
+.growth-picker__label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  margin-bottom: 8px;
+  display: block;
+}
+
+.growth-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.growth-btn {
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  font-size: 0.86rem;
+  font-weight: 500;
+  transition: all 0.16s ease;
+}
+
+.growth-btn:hover {
+  border-color: var(--accent);
+}
+
+.growth-btn.is-selected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFBF5;
+}
+
+.day-nav-footer {
+  margin-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* =========================================================
+   ФИНАЛ ДНЯ 7 + ПАСПОРТ ЗАКВАСКИ + МОСТИК В УРОК №2
+   ========================================================= */
+.finale-card {
+  margin-top: 26px;
+  padding: 28px;
+  background: linear-gradient(180deg, #FFFBF2 0%, #F5EAD9 100%);
+  border: 1px solid var(--border-strong);
+}
+
+.finale-checklist {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 22px;
+}
+
+.passport-box {
+  background: var(--bg-dark);
+  color: var(--ink-on-dark);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 22px;
+  align-items: center;
+}
+
+.passport-box h4 {
+  font-size: 1.35rem;
+  margin-bottom: 8px;
+  color: var(--ink-on-dark);
+}
+
+.passport-box p {
+  font-size: 0.92rem;
+  color: var(--ink-on-dark-muted);
+  margin-bottom: 14px;
+}
+
+.passport-form {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.passport-form .input {
+  flex: 1;
+  min-width: 180px;
+}
+
+.passport-preview {
+  background: #F6EFE3;
+  color: var(--ink-primary);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+.passport-preview__badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.passport-preview__name {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin: 6px 0 4px;
+}
+
+.passport-preview__meta {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+.lesson2-bridge {
+  margin-top: 26px;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: var(--bg-dark);
+  color: var(--ink-on-dark);
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  box-shadow: var(--shadow-lifted);
+}
+
+.lesson2-bridge__img {
+  width: 100%;
+  height: 100%;
+  min-height: 260px;
+  object-fit: cover;
+}
+
+.lesson2-bridge__body {
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+
+.lesson2-bridge__body h3 {
+  font-size: clamp(1.5rem, 2.5vw, 1.95rem);
+  color: var(--ink-on-dark);
+}
+
+.lesson2-bridge__body p {
+  color: var(--ink-on-dark-muted);
+  font-size: 0.96rem;
+}
+
+/* =========================================================
+   ПАНЕЛЬ «АНТИ-ПАНИКА»
+   ========================================================= */
+.ws-section {
+  margin-top: 40px;
+}
+
+.ws-section__head {
+  margin-bottom: 18px;
+}
+
+.ws-section__head h2 {
+  font-size: clamp(1.55rem, 2.8vw, 2.05rem);
+  margin: 8px 0 6px;
+}
+
+.ws-section__head p {
+  color: var(--ink-secondary);
+  font-size: 0.96rem;
+}
+
+.panic-list {
+  display: grid;
+  gap: 12px;
+}
+
+.panic-item {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  overflow: hidden;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.panic-item.is-open {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-soft);
+}
+
+.panic-item--danger.is-open {
+  border-color: var(--danger);
+}
+
+.panic-item__trigger {
+  width: 100%;
+  padding: 18px 22px;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  text-align: left;
+}
+
+.panic-item__head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.panic-item__title {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.panic-item__chevron {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-page);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.22s var(--ease);
+}
+
+.panic-item.is-open .panic-item__chevron {
+  transform: rotate(180deg);
+  background: var(--accent-soft);
+  border-color: rgba(184, 86, 47, 0.3);
+  color: var(--accent);
+}
+
+.panic-item__content {
+  padding: 0 22px 22px;
+  border-top: 1px solid var(--border);
+}
+
+.panic-item__explanation {
+  margin: 16px 0;
+  color: var(--ink-primary);
+  font-size: 0.96rem;
+}
+
+.panic-steps {
+  background: var(--bg-page);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+
+.panic-steps__label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sage);
+  margin-bottom: 8px;
+}
+
+.panic-item--danger .panic-steps__label {
+  color: var(--danger);
+}
+
+.panic-steps ol {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+  font-size: 0.93rem;
+}
+
+/* =========================================================
+   БЛОК «ВОПРОСЫ В ОБЩИЙ КОТЁЛ»
+   ========================================================= */
+.cauldron-card {
+  padding: 28px;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.cauldron-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: end;
+}
+
+.cauldron-tg-box {
+  background: linear-gradient(155deg, #2A2019 0%, #1F1712 100%);
+  color: var(--ink-on-dark);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cauldron-tg-box h3 {
+  font-size: 1.35rem;
+  color: var(--ink-on-dark);
+}
+
+.cauldron-tg-box p {
+  font-size: 0.93rem;
+  color: var(--ink-on-dark-muted);
+}
+
+.saved-questions {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border-strong);
+  display: grid;
+  gap: 10px;
+}
+
+.saved-question-item {
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 0.88rem;
+}
+
+.saved-question-item__meta {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+@media (max-width: 900px) {
+  .ws-hero,
+  .prep-grid,
+  .day-content-grid,
+  .passport-box,
+  .lesson2-bridge,
+  .cauldron-card {
+    grid-template-columns: 1fr;
+  }
+
+  .day-tabs {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .ws-hero,
+  .day-stage,
+  .finale-card,
+  .cauldron-card {
+    padding: 20px;
+  }
+
+  .day-tabs {
+    grid-template-columns: repeat(7, minmax(64px, 1fr));
+    overflow-x: auto;
+    padding-bottom: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cauldron-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lesson2-bridge__body {
+    padding: 22px;
+  }
+}

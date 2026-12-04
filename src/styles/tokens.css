@@ -1,0 +1,51 @@
+:root {
+  /* Палитра «Уютная кухня на рассвете» */
+  --bg-page: #F6EFE3;
+  --bg-surface: #FFFBF2;
+  --bg-surface-alt: #EFE6D5;
+  --bg-dark: #231A14;
+  --bg-dark-elevated: #2F231B;
+
+  --ink-primary: #2A1F18;
+  --ink-secondary: #625246;
+  --ink-muted: #8A796B;
+  --ink-on-dark: #F7EFE2;
+  --ink-on-dark-muted: #C7B9A7;
+
+  --accent: #B8562F;
+  --accent-hover: #9B4320;
+  --accent-soft: #F7E5DA;
+
+  --sage: #496A4D;
+  --sage-soft: #E3EDE2;
+
+  --amber: #B97C24;
+  --amber-soft: #FAF0DC;
+
+  --danger: #A63A32;
+  --danger-soft: #F8E3E1;
+
+  --border: #E4D7C3;
+  --border-strong: #D3C1A7;
+  --border-dark: rgba(247, 239, 226, 0.14);
+
+  /* Типографика */
+  --font-display: 'Lora', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Ритм и радиусы */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+
+  --shadow-soft: 0 10px 30px rgba(42, 31, 24, 0.06);
+  --shadow-card: 0 4px 18px rgba(42, 31, 24, 0.05);
+  --shadow-lifted: 0 18px 46px rgba(35, 26, 20, 0.14);
+
+  --container: 1080px;
+  --container-narrow: 840px;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}

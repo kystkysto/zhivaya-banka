@@ -1,0 +1,18 @@
+{
+  "name": "Живая банка — Дневник первой закваски",
+  "short_name": "Живая банка",
+  "description": "Интерактивный 7-дневный дневник выведения домашней хлебной закваски с видео-ориентирами и панелью Анти-паника.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F7F1E5",
+  "theme_color": "#231A14",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "assets/icons/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
