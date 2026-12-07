@@ -1,7 +1,15 @@
 import { CONFIG } from '../config.js';
-import { DAYS } from '../data/days.js';
+import { STAGES } from '../data/days.js';
 import { PANIC_CARDS } from '../data/panic.js';
 import { PREP_ITEMS, DAY7_CHECKLIST, getTempGuidance } from '../data/prep.js';
+import {
+  WHY_CARDS,
+  BREAD_PRESETS,
+  calculateBreadFormula,
+  TARTINE_STEPS,
+  BONUS_RECIPES,
+  DISCARD_RECIPES,
+} from '../data/bread.js';
 import {
   loadState,
   saveState,
@@ -10,14 +18,30 @@ import {
   formatDayDate,
   formatFullDate,
 } from './storage.js';
-import { isValidAccessCode, checkUrlAccessKey, normalizeCode } from './access.js';
+import { resolveAccessTier, checkUrlAccessKey, normalizeCode } from './access.js';
 import { downloadStarterPassport } from './passport.js';
+import { downloadGiftCertificate } from './gift-certificate.js';
 
 let state = loadState();
 let currentView = 'landing'; // 'landing' | 'workspace'
 let landingPreviewDay = 1;
 let openPanicId = null;
 let prepOpen = false;
+
+// Локальное состояние бесплатного калькулятора на Витрине
+const calcState = {
+  presetId: BREAD_PRESETS[0].id,
+  flour: BREAD_PRESETS[0].defaultFlour,
+  hydration: BREAD_PRESETS[0].hydration,
+  startTime: '08:30',
+};
+
+// Локальное состояние конструктора подарочного сертификата
+const giftState = {
+  tierId: 'pro',
+  recipientName: 'Кати',
+  senderNote: 'Пусть на твоей кухне всегда пахнет уютом, тишиной и свежим хлебом по утрам.',
+};
 
 const GROWTH_OPTIONS = [
   { id: 'none', label: 'Пока тихо' },
@@ -32,23 +56,29 @@ const GROWTH_OPTIONS = [
 document.addEventListener('DOMContentLoaded', () => {
   applyConfigText();
 
-  // Проверяем ключ доступа в URL (?key=ZHIVAYA2026)
-  const urlCode = checkUrlAccessKey();
-  if (urlCode) {
+  const urlAccess = checkUrlAccessKey();
+  if (urlAccess) {
     state.unlocked = true;
-    state.accessCodeUsed = urlCode;
+    state.tier = urlAccess.tier;
+    state.accessCodeUsed = urlAccess.code;
     saveState(state);
     currentView = 'workspace';
-    showToast('Доступ открыт! Добро пожаловать в дневник закваски.');
+    showToast(
+      urlAccess.tier === 'pro'
+        ? 'Расширенный доступ открыт! Все модули, тартин и бонусы готовы.'
+        : 'Базовый доступ открыт! Добро пожаловать в дневник закваски.'
+    );
   } else if (state.unlocked) {
     currentView = 'workspace';
   }
 
-  // Если ученица ещё не отметила подготовку — откроем блок подготовки по умолчанию в День 1
   const prepCount = Object.values(state.prepDone).filter(Boolean).length;
   prepOpen = prepCount < PREP_ITEMS.length && state.activeDay === 1;
 
+  renderWhyCards();
   bindStaticEvents();
+  renderCalculator();
+  renderGiftBuilder();
   renderAll();
 });
 
@@ -60,27 +90,27 @@ function applyConfigText() {
   setText('[data-author-name]', CONFIG.authorName);
   setText('[data-author-signature]', CONFIG.authorSignature);
   setText('[data-author-quote]', CONFIG.authorQuote);
-  setText('[data-price]', `${CONFIG.priceRub.toLocaleString('ru-RU')} ₽`);
-  setText('[data-old-price]', `${CONFIG.oldPriceRub.toLocaleString('ru-RU')} ₽`);
+
+  setText('[data-price-base]', `${CONFIG.tiers.base.priceRub.toLocaleString('ru-RU')} ₽`);
+  setText('[data-old-price-base]', `${CONFIG.tiers.base.oldPriceRub.toLocaleString('ru-RU')} ₽`);
+  setText('[data-price-pro]', `${CONFIG.tiers.pro.priceRub.toLocaleString('ru-RU')} ₽`);
+  setText('[data-old-price-pro]', `${CONFIG.tiers.pro.oldPriceRub.toLocaleString('ru-RU')} ₽`);
+
   setText('[data-tg-name]', CONFIG.telegramChannelName);
   setText('[data-tg-handle]', CONFIG.telegramHandle);
-  setText('[data-lesson2-title]', CONFIG.lesson2Title);
-  setText('[data-lesson2-subtitle]', CONFIG.lesson2Subtitle);
-  setText('[data-lesson2-cta]', CONFIG.lesson2Cta);
 
-  setHref('[data-payment-link]', CONFIG.paymentUrl);
+  setHref('[data-payment-base]', CONFIG.tiers.base.paymentUrl);
+  setHref('[data-payment-pro]', CONFIG.tiers.pro.paymentUrl);
+  setHref('[data-payment-gift]', CONFIG.giftPaymentUrl);
   setHref('[data-tg-link]', CONFIG.telegramChannelUrl);
   setHref('[data-ig-link]', CONFIG.instagramUrl);
-  setHref('[data-lesson2-link]', CONFIG.lesson2Url);
 
-  // Показываем или скрываем демо-кнопки в зависимости от CONFIG.demoMode
   document.querySelectorAll('[data-demo-only]').forEach((el) => {
     el.classList.toggle('hidden', !CONFIG.demoMode);
   });
 }
 
 function bindStaticEvents() {
-  // Навигация между Витриной и Рабочей зоной
   document.querySelectorAll('[data-action="open-access-modal"]').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (state.unlocked) {
@@ -94,11 +124,12 @@ function bindStaticEvents() {
   document.querySelectorAll('[data-action="open-demo"]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.unlocked = true;
+      state.tier = 'pro';
       state.accessCodeUsed = 'DEMO';
       if (!state.startDate) state.startDate = todayIso();
       saveState(state);
       switchView('workspace');
-      showToast('Открыта полная Рабочая зона урока (демо-доступ).');
+      showToast('Открыт полный Расширенный доступ (демо): закваска + тартин + бонусы.');
     });
   });
 
@@ -120,13 +151,9 @@ function bindStaticEvents() {
     });
   });
 
-  // Модалка ввода кода доступа
+  // Модалка входа по коду доступа
   const modal = document.getElementById('access-modal');
-  const closeBtn = document.getElementById('access-modal-close');
-  const form = document.getElementById('access-form');
-  const demoFill = document.getElementById('demo-code-fill');
-
-  closeBtn?.addEventListener('click', closeAccessModal);
+  document.getElementById('access-modal-close')?.addEventListener('click', closeAccessModal);
   modal?.addEventListener('click', (e) => {
     if (e.target === modal) closeAccessModal();
   });
@@ -136,67 +163,133 @@ function bindStaticEvents() {
     }
   });
 
-  demoFill?.addEventListener('click', () => {
+  document.getElementById('demo-code-base')?.addEventListener('click', () => {
     const input = document.getElementById('access-code-input');
     if (input) {
-      input.value = CONFIG.accessCodes[0] || 'ZHIVAYA2026';
+      input.value = CONFIG.accessCodes.base[0] || 'ZHIVAYA2026';
       input.focus();
     }
   });
 
-  form?.addEventListener('submit', (e) => {
+  document.getElementById('demo-code-pro')?.addEventListener('click', () => {
+    const input = document.getElementById('access-code-input');
+    if (input) {
+      input.value = CONFIG.accessCodes.pro[0] || 'TARTINE2026';
+      input.focus();
+    }
+  });
+
+  document.getElementById('access-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const input = document.getElementById('access-code-input');
     const errEl = document.getElementById('access-error');
     const code = normalizeCode(input?.value);
+    const tier = resolveAccessTier(code);
 
-    if (isValidAccessCode(code)) {
+    if (tier) {
       state.unlocked = true;
+      state.tier = tier;
       state.accessCodeUsed = code;
       if (!state.startDate) state.startDate = todayIso();
       saveState(state);
-      if (errEl) errEl.classList.add('hidden');
+      errEl?.classList.add('hidden');
       closeAccessModal();
       switchView('workspace');
-      showToast('Код принят! Приятной и спокойной недели с закваской.');
-    } else {
-      if (errEl) {
-        errEl.textContent = 'Код не подошёл. Проверь пробелы или скопируй код из сообщения после оплаты.';
-        errEl.classList.remove('hidden');
-      }
+      showToast(
+        tier === 'pro'
+          ? 'Код принят! Открыт Расширенный тариф (Закваска + Тартин + Бонусы).'
+          : 'Код принят! Открыт Базовый тариф (Закваска с нуля).'
+      );
+    } else if (errEl) {
+      errEl.textContent = 'Код не подошёл. Проверь пробелы или скопируй код из сообщения после оплаты.';
+      errEl.classList.remove('hidden');
     }
   });
 
-  // Подготовка: раскрытие/сворачивание
+  // События внутри Рабочей зоны
   document.getElementById('prep-toggle-btn')?.addEventListener('click', () => {
     prepOpen = !prepOpen;
     renderPrepSection();
   });
 
-  // Дата старта
   document.getElementById('start-today-btn')?.addEventListener('click', () => {
     state.startDate = todayIso();
     saveState(state);
     renderWorkspaceHeader();
     renderDayTabs();
-    showToast('Отлично! Отсчёт 7 дней начался сегодня.');
+    showToast('Отсчёт старта записан! Иди в своём темпе, ориентируясь на банку.');
   });
 
   document.getElementById('reset-progress-btn')?.addEventListener('click', () => {
-    if (window.confirm('Сбросить все отметки кормлений и заметок, чтобы начать новую банку с Дня 1?')) {
+    if (window.confirm('Сбросить все отметки, чтобы начать новую банку и новый хлеб с нуля?')) {
       state = resetProgress(state);
       renderWorkspace();
       showToast('Дневник очищен. Можно запускать новую банку!');
     }
   });
 
-  // Термометр кухни
   document.getElementById('kitchen-temp-slider')?.addEventListener('input', (e) => {
     state.kitchenTemp = Number(e.target.value);
     saveState(state);
     renderTempWidget();
     syncCauldronDefaults();
   });
+
+  // Масштаб порции (50 г vs 100 г муки)
+  document.querySelectorAll('[data-scale-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.portionScale = btn.dataset.scaleBtn;
+      saveState(state);
+      renderScaleButtons();
+      renderActiveDay();
+    });
+  });
+
+  // Конструктор подарочного сертификата
+  document.querySelectorAll('[data-gift-tier]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      giftState.tierId = btn.dataset.giftTier;
+      renderGiftBuilder();
+    });
+  });
+
+  document.getElementById('gift-recipient-input')?.addEventListener('input', (e) => {
+    giftState.recipientName = e.target.value;
+    renderGiftPreviewOnly();
+  });
+
+  document.getElementById('gift-note-input')?.addEventListener('input', (e) => {
+    giftState.senderNote = e.target.value;
+    renderGiftPreviewOnly();
+  });
+
+  document.getElementById('gift-download-btn')?.addEventListener('click', () => {
+    downloadGiftCertificate({
+      tierId: giftState.tierId,
+      recipientName: giftState.recipientName || 'Для тебя',
+      senderNote: giftState.senderNote,
+      promoCode: giftState.tierId === 'base' ? 'ZHIVAYA2026' : 'GIFT2026',
+    });
+    showToast('Открытка-сертификат PNG скачана! Её можно сразу отправить в мессенджер или распечатать.');
+  });
+
+  // Калькулятор — привязка инпутов
+  document.getElementById('calc-flour-slider')?.addEventListener('input', (e) => {
+    calcState.flour = Number(e.target.value);
+    renderCalculator();
+  });
+
+  document.getElementById('calc-hydration-slider')?.addEventListener('input', (e) => {
+    calcState.hydration = Number(e.target.value);
+    renderCalculator();
+  });
+
+  document.getElementById('calc-start-time')?.addEventListener('input', (e) => {
+    calcState.startTime = e.target.value || '08:30';
+    renderCalculator();
+  });
+
+  document.getElementById('calc-copy-btn')?.addEventListener('click', copyCalculatorRecipe);
 
   // Форма «Вопросы в общий котёл»
   document.getElementById('cauldron-form')?.addEventListener('submit', handleQuestionSubmit);
@@ -228,14 +321,233 @@ function renderAll() {
 }
 
 /* =========================================================
-   ВИТРИНА: ИНТЕРАКТИВНОЕ ПРЕВЬЮ 7 ДНЕЙ
+   ВИТРИНА: 5 КАРТОЧЕК ФИЛОСОФИИ ВИКИ
+   ========================================================= */
+function renderWhyCards() {
+  const grid = document.getElementById('why-cards-grid');
+  if (!grid) return;
+  grid.innerHTML = WHY_CARDS.map(
+    (c) => `
+      <article class="card why-card">
+        <div class="why-card__top">
+          <span class="why-card__icon">${c.icon}</span>
+          <span class="why-card__num">${c.num}</span>
+        </div>
+        <h3>${escapeHtml(c.title)}</h3>
+        <p>${escapeHtml(c.text)}</p>
+      </article>
+    `
+  ).join('');
+}
+
+/* =========================================================
+   ВИТРИНА: БЕСПЛАТНЫЙ КАЛЬКУЛЯТОР ХЛЕБА НА ЗАКВАСКЕ
+   ========================================================= */
+function renderCalculator() {
+  const presetsWrap = document.getElementById('calc-presets');
+  const quickFlourWrap = document.getElementById('calc-flour-quick');
+  const resultsWrap = document.getElementById('calc-results');
+  if (!presetsWrap || !resultsWrap) return;
+
+  const preset = BREAD_PRESETS.find((p) => p.id === calcState.presetId) || BREAD_PRESETS[0];
+
+  presetsWrap.innerHTML = BREAD_PRESETS.map(
+    (p) => `
+      <button type="button" class="calc-preset-btn ${p.id === preset.id ? 'is-active' : ''}" data-calc-preset="${p.id}">
+        <strong>${escapeHtml(p.short)}</strong>
+        <span>${p.wholeWheatPct ? `${100 - p.wholeWheatPct}% в/с + ${p.wholeWheatPct}% ЦЗ` : '100% пшеничная'} · ${p.hydration}% воды</span>
+      </button>
+    `
+  ).join('');
+
+  presetsWrap.querySelectorAll('[data-calc-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = BREAD_PRESETS.find((p) => p.id === btn.dataset.calcPreset);
+      if (next) {
+        calcState.presetId = next.id;
+        calcState.flour = next.defaultFlour;
+        calcState.hydration = next.hydration;
+        renderCalculator();
+      }
+    });
+  });
+
+  if (quickFlourWrap) {
+    const weights = [
+      { g: 375, label: '375 г · 1 буханка' },
+      { g: 500, label: '500 г · большая' },
+      { g: 750, label: '750 г · 2 буханки' },
+      { g: 1000, label: '1000 г · семье' },
+    ];
+    quickFlourWrap.innerHTML = weights
+      .map(
+        (w) => `
+          <button type="button" class="calc-chip ${calcState.flour === w.g ? 'is-active' : ''}" data-quick-flour="${w.g}">
+            ${w.label}
+          </button>
+        `
+      )
+      .join('');
+    quickFlourWrap.querySelectorAll('[data-quick-flour]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        calcState.flour = Number(btn.dataset.quickFlour);
+        renderCalculator();
+      });
+    });
+  }
+
+  const flourSlider = document.getElementById('calc-flour-slider');
+  const hydSlider = document.getElementById('calc-hydration-slider');
+  const timeInput = document.getElementById('calc-start-time');
+  if (flourSlider) flourSlider.value = String(calcState.flour);
+  if (hydSlider) hydSlider.value = String(calcState.hydration);
+  if (timeInput) timeInput.value = calcState.startTime;
+
+  setText('#calc-flour-val', `${calcState.flour} г`);
+  setText('#calc-hydration-val', `${calcState.hydration}%`);
+  setText('#calc-preset-note', preset.note);
+
+  const f = calculateBreadFormula({
+    preset,
+    flourGrams: calcState.flour,
+    hydrationPct: calcState.hydration,
+    startTime: calcState.startTime,
+  });
+
+  resultsWrap.innerHTML = `
+    <div class="calc-results__top">
+      <div>
+        <span class="pill pill--sage">Выход: ~${f.totalDough} г (${f.loaves} ${pluralLoaf(f.loaves)} по ~${f.perLoaf} г)</span>
+        <h3 style="font-size: 1.28rem; margin-top: 8px;">${escapeHtml(preset.name)}</h3>
+      </div>
+      <span class="pill tabular">Холод: ${escapeHtml(preset.coldHours)}</span>
+    </div>
+
+    <div class="calc-formula-list">
+      <div class="calc-formula-row">
+        <div>
+          Пшеничная мука (в/с или 1 сорт)
+          <small>${100 - preset.wholeWheatPct}% от всей муки</small>
+        </div>
+        <strong class="tabular">${f.whiteFlour} г</strong>
+      </div>
+      ${
+        f.wholeWheat > 0
+          ? `
+            <div class="calc-formula-row">
+              <div>
+                Цельнозерновая мука (для аромата и пользы)
+                <small>${preset.wholeWheatPct}% от всей муки</small>
+              </div>
+              <strong class="tabular">${f.wholeWheat} г</strong>
+            </div>
+          `
+          : ''
+      }
+      <div class="calc-formula-row">
+        <div>
+          Вода некипячёная (${f.hydration}% — вводим в 2 этапа!)
+          <small>Сначала ${f.mainWater} г на автолиз + ${f.reserveWater} г в резерв после соли</small>
+        </div>
+        <strong class="tabular">${f.totalWater} г</strong>
+      </div>
+      <div class="calc-formula-row">
+        <div>
+          Активная закваска на пике (${preset.starterPct}%)
+          <small>Утром 1:2:2 смешай: ${f.levainSeed} г стартера + ${f.levainWater} г воды + ${f.levainFlour} г муки</small>
+        </div>
+        <strong class="tabular">${f.starter} г</strong>
+      </div>
+      <div class="calc-formula-row">
+        <div>
+          Соль (${preset.saltPct}%)
+          <small>Вводим после закваски — тесто сразу перестанет липнуть к рукам</small>
+        </div>
+        <strong class="tabular">${f.salt} г</strong>
+      </div>
+    </div>
+
+    <div class="calc-timeline">
+      <div class="calc-timeline__title">Таймлайн на сутки (если кормишь закваску в ${escapeHtml(calcState.startTime)})</div>
+      <div class="calc-timeline__items">
+        ${f.timeline
+          .map(
+            (step) => `
+              <div class="calc-timeline__item">
+                <span class="calc-timeline__time tabular">${escapeHtml(step.time)}</span>
+                <span class="calc-timeline__desc"><strong>${escapeHtml(step.title)}:</strong> ${escapeHtml(step.detail)}</span>
+              </div>
+            `
+          )
+          .join('')}
+      </div>
+    </div>
+  `;
+}
+
+function copyCalculatorRecipe() {
+  const preset = BREAD_PRESETS.find((p) => p.id === calcState.presetId) || BREAD_PRESETS[0];
+  const f = calculateBreadFormula({
+    preset,
+    flourGrams: calcState.flour,
+    hydrationPct: calcState.hydration,
+    startTime: calcState.startTime,
+  });
+
+  const lines = [
+    `🍞 ${preset.name} (${f.loaves} ${pluralLoaf(f.loaves)}, ~${f.totalDough} г теста)`,
+    `• Пшеничная мука: ${f.whiteFlour} г`,
+    f.wholeWheat > 0 ? `• Цельнозерновая мука: ${f.wholeWheat} г` : null,
+    `• Вода (${f.hydration}%): ${f.totalWater} г (${f.mainWater} г на автолиз + ${f.reserveWater} г после соли)`,
+    `• Активная закваска: ${f.starter} г (утром 1:2:2: ${f.levainSeed} г + ${f.levainWater} г воды + ${f.levainFlour} г муки)`,
+    `• Соль: ${f.salt} г`,
+    `• Выпечка: ${preset.bakeTemp}`,
+    ``,
+    `Расчёт из калькулятора «${CONFIG.brandName}» (${CONFIG.telegramHandle})`,
+  ]
+    .filter((v) => v !== null)
+    .join('\n');
+
+  navigator.clipboard?.writeText(lines).then(
+    () => showToast('Рецепт скопирован! Можно вставить в заметки или отправить подруге.'),
+    () => showToast('Не удалось скопировать автоматически — выдели текст вручную.')
+  );
+}
+
+/* =========================================================
+   ВИТРИНА: КОНСТРУКТОР ПОДАРОЧНОГО СЕРТИФИКАТА
+   ========================================================= */
+function renderGiftBuilder() {
+  document.querySelectorAll('[data-gift-tier]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.giftTier === giftState.tierId);
+  });
+  const recInput = document.getElementById('gift-recipient-input');
+  const noteInput = document.getElementById('gift-note-input');
+  if (recInput && recInput.value !== giftState.recipientName) recInput.value = giftState.recipientName;
+  if (noteInput && noteInput.value !== giftState.senderNote) noteInput.value = giftState.senderNote;
+  renderGiftPreviewOnly();
+}
+
+function renderGiftPreviewOnly() {
+  const tier = giftState.tierId === 'base' ? CONFIG.tiers.base : CONFIG.tiers.pro;
+  setText('#gift-preview-to', (giftState.recipientName || 'Для тебя').trim());
+  setText(
+    '#gift-preview-note',
+    `«${(giftState.senderNote || 'Пусть на твоей кухне всегда пахнет домом и свежим хлебом по утрам.').trim()}»`
+  );
+  setText('#gift-preview-tier', `${tier.name} · ${tier.priceRub.toLocaleString('ru-RU')}\u00A0₽`);
+  setText('#gift-preview-code', giftState.tierId === 'base' ? 'ZHIVAYA2026' : 'GIFT2026');
+}
+
+/* =========================================================
+   ВИТРИНА: ИНТЕРАКТИВНОЕ ПРЕВЬЮ 7 ЭТАПОВ
    ========================================================= */
 function renderLandingPreview() {
   const chipsContainer = document.getElementById('preview-day-chips');
   const panelContainer = document.getElementById('preview-day-panel');
   if (!chipsContainer || !panelContainer) return;
 
-  chipsContainer.innerHTML = DAYS.map(
+  chipsContainer.innerHTML = STAGES.map(
     (d) => `
       <button
         type="button"
@@ -255,67 +567,135 @@ function renderLandingPreview() {
     });
   });
 
-  const active = DAYS.find((d) => d.day === landingPreviewDay) || DAYS[0];
+  const active = STAGES.find((d) => d.day === landingPreviewDay) || STAGES[0];
   panelContainer.innerHTML = `
     <div>
-      <span class="pill pill--accent preview-day-panel__ratio">${active.shortTitle} · ${active.ratio}</span>
+      <span class="pill pill--accent preview-day-panel__ratio">${active.shortTitle} (${active.timingHint}) · ${active.ratio}</span>
       <h3>${escapeHtml(active.title)}</h3>
       <p>${escapeHtml(active.insideJar)}</p>
     </div>
     <div class="preview-day-panel__lock">
-      <strong>Внутри Рабочей зоны этого дня:</strong>
+      <strong>Внутри Рабочей зоны этого этапа:</strong>
       <span>
-        Точные граммы муки и воды, температура, пошаговый план${active.video ? ', короткое видео-ориентир' : ''} и трекер роста.
+        Граммы на 50 г и 100 г муки, правило шага назад с ржаной мукой${active.video ? ', короткое видео-ориентир' : ''} и трекер роста.
       </span>
-      <a href="#pricing" class="btn btn--primary btn--sm">Открыть все 7 дней</a>
+      <a href="#pricing" class="btn btn--primary btn--sm">Выбрать тариф</a>
     </div>
   `;
 }
 
 function shortTopic(day) {
   const map = {
-    1: 'Старт',
-    2: 'Пауза',
-    3: 'Ложный пик',
-    4: 'Затишье',
-    5: 'Пузырьки',
-    6: 'Разгон',
-    7: 'Готова!',
+    1: 'Ржаная',
+    2: '50 / 50',
+    3: '20% + пауза',
+    4: 'Ритм 12ч',
+    5: '1:2:2',
+    6: 'Экзамен',
+    7: 'В тесто!',
   };
   return map[day] || '';
 }
 
 /* =========================================================
-   РАБОЧАЯ ЗОНА: РЕГЕНЕРАЦИЯ СЕКЦИЙ
+   РАБОЧАЯ ЗОНА: МОДУЛИ (ЗАКВАСКА / ТАРТИН / БОНУСЫ)
    ========================================================= */
 function renderWorkspace() {
   renderWorkspaceHeader();
-  renderPrepSection();
-  renderTempWidget();
-  renderDayTabs();
-  renderActiveDay();
+  renderModuleSwitcher();
+
+  const starterSection = document.getElementById('module-starter');
+  const tartineSection = document.getElementById('module-tartine');
+  const bonusesSection = document.getElementById('module-bonuses');
+
+  starterSection?.classList.toggle('hidden', state.activeModule !== 'starter');
+  tartineSection?.classList.toggle('hidden', state.activeModule !== 'tartine');
+  bonusesSection?.classList.toggle('hidden', state.activeModule !== 'bonuses');
+
+  if (state.activeModule === 'starter') {
+    renderPrepSection();
+    renderTempWidget();
+    renderScaleButtons();
+    renderDayTabs();
+    renderActiveDay();
+  } else if (state.activeModule === 'tartine') {
+    renderTartineModule();
+  } else {
+    renderBonusesModule();
+  }
+
   renderPanicSection();
   renderSavedQuestions();
   syncCauldronDefaults();
 }
 
 function renderWorkspaceHeader() {
-  const completedCount = DAYS.filter((d) => state.days[d.day]?.fed).length;
-  const pct = Math.round((completedCount / DAYS.length) * 100);
+  const completedCount = STAGES.filter((d) => state.days[d.day]?.fed).length;
+  const pct = Math.round((completedCount / STAGES.length) * 100);
 
-  setText('#ws-progress-count', `${completedCount} из 7 дней`);
+  setText('#ws-progress-count', `${completedCount} из 7 этапов`);
   setText('#ws-progress-pct', `${pct}%`);
+  setText(
+    '#ws-tier-badge',
+    state.tier === 'pro' ? 'Расширенный доступ · Всё открыто' : 'Базовый доступ · Закваска с нуля'
+  );
+
   const fill = document.getElementById('ws-progress-fill');
   if (fill) fill.style.width = `${pct}%`;
 
   const startLabel = document.getElementById('ws-start-date-label');
   if (startLabel) {
     if (state.startDate) {
-      startLabel.textContent = `Старт банки: ${formatDayDate(state.startDate, 1)} · финал: ${formatDayDate(state.startDate, 7)}`;
+      startLabel.textContent = `Старт: ${formatDayDate(state.startDate, 1)} · идём по состоянию банки (ориентир 7–12 дней)`;
     } else {
-      startLabel.textContent = 'Нажми «Я стартую сегодня», чтобы подписать даты дней';
+      startLabel.textContent = 'Нажми «Старт сегодня», чтобы запомнить дату начала';
     }
   }
+}
+
+function renderModuleSwitcher() {
+  const wrap = document.getElementById('module-switcher');
+  if (!wrap) return;
+  const isPro = state.tier === 'pro';
+
+  const modules = [
+    { id: 'starter', kicker: 'Модуль 1 · В обоих тарифах', title: '🫙 Выводим закваску (7 этапов)' },
+    {
+      id: 'tartine',
+      kicker: isPro ? 'Модуль 2 · Открыто' : 'Модуль 2 · В Расширенном 🔒',
+      title: '🍞 Первый тартин за 24 часа',
+    },
+    {
+      id: 'bonuses',
+      kicker: isPro ? 'Бонусы · Открыто' : 'Бонусы · В Расширенном 🔒',
+      title: '🥖 Багет, заморозка и остатки',
+    },
+  ];
+
+  wrap.innerHTML = modules
+    .map(
+      (m) => `
+        <button type="button" class="module-tab ${state.activeModule === m.id ? 'is-active' : ''}" data-module-id="${m.id}">
+          <span class="module-tab__kicker">${m.kicker}</span>
+          <span class="module-tab__title">${m.title}</span>
+        </button>
+      `
+    )
+    .join('');
+
+  wrap.querySelectorAll('[data-module-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.activeModule = btn.dataset.moduleId;
+      saveState(state);
+      renderWorkspace();
+    });
+  });
+}
+
+function renderScaleButtons() {
+  document.querySelectorAll('[data-scale-btn]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.scaleBtn === state.portionScale);
+  });
 }
 
 function renderPrepSection() {
@@ -349,8 +729,7 @@ function renderPrepSection() {
 
   listEl.querySelectorAll('[data-prep-id]').forEach((checkbox) => {
     checkbox.addEventListener('change', (e) => {
-      const id = e.target.dataset.prepId;
-      state.prepDone[id] = e.target.checked;
+      state.prepDone[e.target.dataset.prepId] = e.target.checked;
       saveState(state);
       renderPrepSection();
     });
@@ -363,7 +742,7 @@ function renderTempWidget() {
   const boxEl = document.getElementById('kitchen-temp-advice');
   if (!slider || !valEl || !boxEl) return;
 
-  const temp = state.kitchenTemp || 24;
+  const temp = state.kitchenTemp || 26;
   slider.value = String(temp);
   valEl.textContent = `${temp} °C`;
 
@@ -374,14 +753,14 @@ function renderTempWidget() {
   boxEl.innerHTML = `
     <div><span class="pill ${pillClass}">${escapeHtml(g.zone)}</span></div>
     <div class="temp-advice__row">
-      <span>Ожидаемый ритм:</span>
+      <span>Ориентир срока:</span>
       <strong>${escapeHtml(g.speed)}</strong>
     </div>
     <div class="temp-advice__row">
-      <span>Температура воды для кормления:</span>
+      <span>Вода для кормления:</span>
       <strong class="tabular">${escapeHtml(g.waterTemp)}</strong>
     </div>
-    <div><strong>Куда поставить банку:</strong> ${escapeHtml(g.spot)}</div>
+    <div><strong>Где держать банку:</strong> ${escapeHtml(g.spot)}</div>
     <div style="color: var(--ink-secondary);">${escapeHtml(g.note)}</div>
   `;
 }
@@ -390,10 +769,9 @@ function renderDayTabs() {
   const container = document.getElementById('day-tabs');
   if (!container) return;
 
-  container.innerHTML = DAYS.map((d) => {
+  container.innerHTML = STAGES.map((d) => {
     const isActive = d.day === state.activeDay;
     const isDone = Boolean(state.days[d.day]?.fed);
-    const dateLabel = state.startDate ? formatDayDate(state.startDate, d.day) : shortTopic(d.day);
 
     return `
       <button
@@ -403,7 +781,7 @@ function renderDayTabs() {
         aria-pressed="${isActive}"
       >
         <span class="day-tab__num">${d.shortTitle}</span>
-        <span class="day-tab__date">${escapeHtml(dateLabel)}</span>
+        <span class="day-tab__date">${escapeHtml(shortTopic(d.day))}</span>
         <span class="day-tab__badges">
           ${d.video ? '<span class="day-tab__dot" title="Есть видео-ориентир">🎬</span>' : ''}
           ${isDone ? '<span class="day-tab__dot" title="Выполнено">✓</span>' : ''}
@@ -427,9 +805,10 @@ function renderActiveDay() {
   const container = document.getElementById('day-stage');
   if (!container) return;
 
-  const d = DAYS.find((item) => item.day === state.activeDay) || DAYS[0];
+  const d = STAGES.find((item) => item.day === state.activeDay) || STAGES[0];
   const dayState = state.days[d.day] || { fed: false, growth: '', note: '' };
-  const dateText = state.startDate ? ` · ${formatDayDate(state.startDate, d.day)}` : '';
+  const ingredients =
+    d.task.ingredientsByScale[state.portionScale] || d.task.ingredientsByScale.economy;
 
   const videoMarkup = d.video
     ? `
@@ -455,6 +834,15 @@ function renderActiveDay() {
     `
     : '';
 
+  const stepBackHtml = d.stepBackCallout
+    ? `
+      <div class="step-back-box">
+        <strong>↩ Главный принцип, если банка встала:</strong>
+        ${escapeHtml(d.stepBackCallout)}
+      </div>
+    `
+    : '';
+
   const panicShortcutBtn = d.panicShortcut
     ? `<button type="button" class="btn btn--soft btn--sm" data-jump-panic="${d.panicShortcut}">Открыть в «Анти-панике» →</button>`
     : `<button type="button" class="btn btn--ghost btn--sm" data-jump-panic="">Что-то пошло не так?</button>`;
@@ -462,32 +850,34 @@ function renderActiveDay() {
   container.innerHTML = `
     <div class="day-stage__header">
       <div>
-        <span class="pill pill--accent">${d.shortTitle} из 7${escapeHtml(dateText)}</span>
+        <span class="pill pill--accent">${d.shortTitle} из 7 · ориентир: ${escapeHtml(d.timingHint)}</span>
         <h2 class="day-stage__title">${escapeHtml(d.title)}</h2>
         <p class="day-stage__subtitle">${escapeHtml(d.subtitle)}</p>
       </div>
       <div class="day-stage__pills">
-        <span class="pill tabular">Пропорция: ${escapeHtml(d.ratio)}</span>
-        <span class="pill">Кормление: ${escapeHtml(d.feedingPerDay)}</span>
+        <span class="pill tabular">${escapeHtml(d.ratio)}</span>
+        <span class="pill">${escapeHtml(d.feedingPerDay)}</span>
         <span class="pill">⏱ ${escapeHtml(d.task.totalTime)}</span>
       </div>
     </div>
 
     <div class="jar-story">
-      <div class="jar-story__label">Что происходит в банке сегодня</div>
+      <div class="jar-story__label">Что происходит в банке на этом этапе</div>
       <p class="jar-story__text">${escapeHtml(d.insideJar)}</p>
     </div>
 
     <div class="day-content-grid ${d.video ? '' : 'day-content-grid--single'}">
       <div class="task-box">
         <div class="task-box__head">
-          <h3>Задание на сегодня</h3>
-          <span class="pill pill--sage tabular">Кухня: ${state.kitchenTemp} °C</span>
+          <h3>Задание этапа</h3>
+          <span class="pill pill--sage tabular">
+            ${state.portionScale === 'classic' ? 'Порция 100 г' : 'Бережная 50 г'}
+          </span>
         </div>
         <p style="color: var(--ink-secondary); font-size: 0.94rem;">${escapeHtml(d.task.summary)}</p>
 
         <div class="ingredients-list">
-          ${d.task.ingredients
+          ${ingredients
             .map(
               (ing) => `
                 <div class="ingredient-row">
@@ -504,7 +894,7 @@ function renderActiveDay() {
         </ol>
 
         <div class="norm-box">
-          <div class="norm-box__title">Ориентиры нормы сегодня</div>
+          <div class="norm-box__title">Как понять, что можно идти дальше</div>
           <div class="norm-grid">
             ${d.normMarkers
               .map(
@@ -522,6 +912,8 @@ function renderActiveDay() {
       ${videoMarkup}
     </div>
 
+    ${stepBackHtml}
+
     <div class="day-tip">
       <span>💡 <strong>На заметку:</strong> ${escapeHtml(d.tip)}</span>
       ${panicShortcutBtn}
@@ -531,15 +923,13 @@ function renderActiveDay() {
       <label class="checkin-toggle">
         <input type="checkbox" id="day-fed-checkbox" ${dayState.fed ? 'checked' : ''} />
         <div>
-          <span class="checkin-toggle__title">
-            ${d.day === 2 ? 'Проверила и перемешала банку' : 'Покормила закваску и поставила резинку'}
-          </span>
+          <span class="checkin-toggle__title">Этап выполнен — закваска накормлена, резинка стоит</span>
           <span class="checkin-toggle__sub">Прогресс сохраняется прямо в твоём браузере</span>
         </div>
       </label>
 
       <div>
-        <span class="growth-picker__label">Как повела себя банка за сутки (отметка роста):</span>
+        <span class="growth-picker__label">Как повела себя банка (отметка роста):</span>
         <div class="growth-options">
           ${GROWTH_OPTIONS.map(
             (opt) => `
@@ -556,12 +946,12 @@ function renderActiveDay() {
       </div>
 
       <div class="field" style="margin-bottom: 0;">
-        <label for="day-note-input">Короткая заметка о твоей банке (запах, время, где стояла)</label>
+        <label for="day-note-input">Заметка о твоей банке (время, запах, процент ржаной)</label>
         <input
           id="day-note-input"
           class="input"
           type="text"
-          placeholder="Например: покормила в 09:30, поставила в шкафчик, пахнет кисленьким..."
+          placeholder="Например: покормила в 09:00, стоит в духовке с лампочкой, пахнет яблоком..."
           value="${escapeAttr(dayState.note || '')}"
         />
       </div>
@@ -571,30 +961,25 @@ function renderActiveDay() {
 
     <div class="day-nav-footer">
       <button type="button" class="btn btn--ghost btn--sm" id="prev-day-btn" ${d.day === 1 ? 'disabled style="opacity:0.45;pointer-events:none;"' : ''}>
-        ← День ${Math.max(1, d.day - 1)}
+        ← Этап ${Math.max(1, d.day - 1)}
       </button>
       ${
         d.day < 7
-          ? `<button type="button" class="btn btn--dark btn--sm" id="next-day-btn">Перейти к Дню ${d.day + 1} →</button>`
-          : `<a href="#lesson2-section" class="btn btn--primary btn--sm">К Уроку №2: первый хлеб →</a>`
+          ? `<button type="button" class="btn btn--dark btn--sm" id="next-day-btn">К Этапу ${d.day + 1} →</button>`
+          : `<button type="button" class="btn btn--primary btn--sm" id="jump-tartine-btn">Перейти к Модулю 2: Первый тартин →</button>`
       }
     </div>
   `;
 
-  // События внутри дня
-  const fedCb = document.getElementById('day-fed-checkbox');
-  fedCb?.addEventListener('change', (e) => {
+  // События этапа
+  document.getElementById('day-fed-checkbox')?.addEventListener('change', (e) => {
     ensureDayObj(d.day).fed = e.target.checked;
-    if (e.target.checked && !state.startDate) {
-      state.startDate = todayIso();
-    }
+    if (e.target.checked && !state.startDate) state.startDate = todayIso();
     saveState(state);
     document.getElementById('day-checkin-box')?.classList.toggle('is-completed', e.target.checked);
     renderWorkspaceHeader();
     renderDayTabs();
-    if (e.target.checked) {
-      showToast(`День ${d.day} отмечен! Так держать.`);
-    }
+    if (e.target.checked) showToast(`Этап ${d.day} отмечен! Отличный ритм.`);
   });
 
   container.querySelectorAll('[data-growth]').forEach((btn) => {
@@ -609,8 +994,7 @@ function renderActiveDay() {
     });
   });
 
-  const noteInput = document.getElementById('day-note-input');
-  noteInput?.addEventListener('input', (e) => {
+  document.getElementById('day-note-input')?.addEventListener('input', (e) => {
     ensureDayObj(d.day).note = e.target.value;
     saveState(state);
   });
@@ -648,13 +1032,246 @@ function renderActiveDay() {
     }
   });
 
-  if (d.isFinal) {
-    bindFinaleEvents();
-  }
+  document.getElementById('jump-tartine-btn')?.addEventListener('click', () => {
+    state.activeModule = 'tartine';
+    saveState(state);
+    renderWorkspace();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  if (d.isFinal) bindFinaleEvents();
 }
 
 /* =========================================================
-   ФИНАЛ ДНЯ 7: ЧЕК-ЛИСТ ГОТОВНОСТИ + ПАСПОРТ ЗАКВАСКИ
+   МОДУЛЬ 2: ПЕРВЫЙ ТАРТИН ЗА 24 ЧАСА (10 ШАГОВ)
+   ========================================================= */
+function renderTartineModule() {
+  const container = document.getElementById('module-tartine');
+  if (!container) return;
+
+  if (state.tier !== 'pro') {
+    container.innerHTML = renderUpgradeGate(
+      'Модуль 2: Первый тартин за 24 часа (10 шагов)',
+      'Пошаговая выпечка твоего первого хрустящего тартина в обычной духовке: автолиз, 2-этапная вода, 4 обминки Stretch & Fold, глютеновое окно, секрет льняной ткани и пар на двух противнях.'
+    );
+    bindUpgradeGateEvents(container);
+    return;
+  }
+
+  const loaves = state.tartineLoaves === 2 ? 2 : 1;
+  const flour = loaves === 2 ? 750 : 375;
+  const white = Math.round(flour * 0.9);
+  const ww = flour - white;
+  const waterTotal = Math.round(flour * 0.74);
+  const waterReserve = loaves === 2 ? 45 : 25;
+  const waterMain = waterTotal - waterReserve;
+  const starter = Math.round(flour * 0.2);
+  const salt = loaves === 2 ? 16 : 8;
+  const doneCount = TARTINE_STEPS.filter((s) => state.tartineDone[s.step]).length;
+
+  container.innerHTML = `
+    <div class="card tartine-head-card">
+      <div>
+        <span class="pill pill--sage">Модуль 2 · Выполнено ${doneCount} из 10 шагов</span>
+        <h2 style="font-size: clamp(1.55rem, 2.8vw, 2.1rem); margin: 10px 0 8px;">Первый тартин за 24 часа</h2>
+        <p style="color: var(--ink-secondary); font-size: 0.95rem;">
+          Классическая формула на 90% пшеничной + 10% цельнозерновой муки. Отмечай каждый шаг прямо в процессе — браузер всё запомнит.
+        </p>
+
+        <div class="scale-switcher__btns" style="margin-top: 14px;">
+          <button type="button" class="scale-btn ${loaves === 1 ? 'is-active' : ''}" data-tartine-loaves="1">
+            1 буханка (~700 г · 375 г муки)
+          </button>
+          <button type="button" class="scale-btn ${loaves === 2 ? 'is-active' : ''}" data-tartine-loaves="2">
+            2 буханки (~1.4 кг · 750 г муки)
+          </button>
+        </div>
+
+        <div class="tartine-formula-strip">
+          <div class="tartine-stat">
+            <strong class="tabular">${white} + ${ww} г</strong>
+            <span>Мука (в/с + ЦЗ)</span>
+          </div>
+          <div class="tartine-stat">
+            <strong class="tabular">${waterMain} + ${waterReserve} г</strong>
+            <span>Вода (74% в 2 этапа)</span>
+          </div>
+          <div class="tartine-stat">
+            <strong class="tabular">${starter} г</strong>
+            <span>Закваска (20%)</span>
+          </div>
+          <div class="tartine-stat">
+            <strong class="tabular">${salt} г</strong>
+            <span>Соль (~2.1%)</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border);">
+        <img
+          src="assets/images/lesson2-bread.jpg"
+          alt="Свежеиспечённый ремесленный тартин в разрезе с пористым мякишем"
+          style="width: 100%; aspect-ratio: 4/3; object-fit: cover;"
+        />
+      </div>
+    </div>
+
+    <div class="tartine-steps-list">
+      ${TARTINE_STEPS.map((s) => {
+        const done = Boolean(state.tartineDone[s.step]);
+        const foldsHtml = s.hasFoldTracker
+          ? `
+            <div style="margin: 10px 0;">
+              <span style="font-size: 0.82rem; font-weight: 600; color: var(--ink-secondary); display: block; margin-bottom: 6px;">
+                Трекер 4 обминок Stretch & Fold (каждые 40–45 мин):
+              </span>
+              <div class="fold-tracker">
+                ${[0, 1, 2, 3]
+                  .map(
+                    (idx) => `
+                      <button type="button" class="fold-pill ${state.tartineFolds[idx] ? 'is-done' : ''}" data-fold-idx="${idx}">
+                        ${state.tartineFolds[idx] ? '✓ ' : ''}Обминка #${idx + 1}
+                      </button>
+                    `
+                  )
+                  .join('')}
+              </div>
+            </div>
+          `
+          : '';
+
+        return `
+          <article class="card tartine-step ${done ? 'is-done' : ''}">
+            <div class="tartine-step__top">
+              <label class="tartine-step__check">
+                <input type="checkbox" data-tartine-step="${s.step}" ${done ? 'checked' : ''} />
+                <div>
+                  <span class="pill pill--accent" style="margin-bottom: 6px;">Шаг ${s.step} · ${escapeHtml(s.timeTag)}</span>
+                  <h3>${escapeHtml(s.title)}</h3>
+                </div>
+              </label>
+            </div>
+            <p>${escapeHtml(s.body)}</p>
+            ${foldsHtml}
+            <div class="tartine-step__tip">💡 ${escapeHtml(s.tip)}</div>
+          </article>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  container.querySelectorAll('[data-tartine-loaves]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.tartineLoaves = Number(btn.dataset.tartineLoaves);
+      saveState(state);
+      renderTartineModule();
+    });
+  });
+
+  container.querySelectorAll('[data-tartine-step]').forEach((cb) => {
+    cb.addEventListener('change', (e) => {
+      state.tartineDone[Number(e.target.dataset.tartineStep)] = e.target.checked;
+      saveState(state);
+      renderTartineModule();
+    });
+  });
+
+  container.querySelectorAll('[data-fold-idx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.foldIdx);
+      state.tartineFolds[idx] = !state.tartineFolds[idx];
+      saveState(state);
+      renderTartineModule();
+    });
+  });
+}
+
+/* =========================================================
+   БОНУСЫ: БАГЕТ, ЗАМОРОЗКА И ОСТАТКИ ЗА 15 МИНУТ
+   ========================================================= */
+function renderBonusesModule() {
+  const container = document.getElementById('module-bonuses');
+  if (!container) return;
+
+  if (state.tier !== 'pro') {
+    container.innerHTML = renderUpgradeGate(
+      'Бонусы Расширенного тарифа',
+      'Хрустящий багет на закваске, техника долгой холодной ферментации и умной заморозки хлеба впрок, плюс мини-шпаргалка «Куда деть остатки закваски за 15 минут».'
+    );
+    bindUpgradeGateEvents(container);
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="bonus-grid">
+      ${BONUS_RECIPES.map(
+        (b) => `
+          <article class="card bonus-card">
+            <span class="pill pill--accent">${escapeHtml(b.badge)}</span>
+            <h3>${escapeHtml(b.title)}</h3>
+            <p style="font-size: 0.86rem; font-weight: 600; color: var(--sage); margin-bottom: 8px;">${escapeHtml(b.meta)}</p>
+            <p style="color: var(--ink-secondary); font-size: 0.95rem;">${escapeHtml(b.summary)}</p>
+            <ul>
+              ${b.points.map((pt) => `<li>${escapeHtml(pt)}</li>`).join('')}
+            </ul>
+          </article>
+        `
+      ).join('')}
+
+      <article class="card bonus-card">
+        <span class="pill pill--sage">Мини-шпаргалка · Ни грамма в мусорку</span>
+        <h3>Куда деть остатки закваски за 15 минут</h3>
+        <p style="color: var(--ink-secondary); font-size: 0.94rem;">
+          Как только закваска вышла на приятный кисломолочный запах (с Этапа 5 и дальше), остатки после кормлений превращаются в быстрые домашние перекусы:
+        </p>
+        <div class="discard-grid">
+          ${DISCARD_RECIPES.map(
+            (r) => `
+              <div class="discard-card">
+                <span class="pill" style="align-self: flex-start;">⏱ ${escapeHtml(r.time)}</span>
+                <h4>${escapeHtml(r.title)}</h4>
+                <div class="discard-card__ing">${escapeHtml(r.ingredients)}</div>
+                <p>${escapeHtml(r.steps)}</p>
+              </div>
+            `
+          ).join('')}
+        </div>
+      </article>
+    </div>
+  `;
+}
+
+function renderUpgradeGate(title, desc) {
+  return `
+    <div class="card upgrade-gate">
+      <span class="pill pill--accent">Доступно в Расширенном тарифе</span>
+      <h3>${escapeHtml(title)}</h3>
+      <p>${escapeHtml(desc)}</p>
+      <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+        <a href="${CONFIG.tiers.pro.paymentUrl}" target="_blank" rel="noopener" class="btn btn--primary">
+          Открыть Расширенный доступ · ${CONFIG.tiers.pro.priceRub.toLocaleString('ru-RU')} ₽
+        </a>
+        ${
+          CONFIG.demoMode
+            ? `<button type="button" class="btn btn--soft" data-unlock-demo-pro>Открыть в демо-режиме</button>`
+            : ''
+        }
+      </div>
+    </div>
+  `;
+}
+
+function bindUpgradeGateEvents(container) {
+  container.querySelector('[data-unlock-demo-pro]')?.addEventListener('click', () => {
+    state.tier = 'pro';
+    saveState(state);
+    renderWorkspace();
+    showToast('Расширенный доступ открыт для просмотра!');
+  });
+}
+
+/* =========================================================
+   ФИНАЛ ЭТАПА 7: ЧЕК-ЛИСТ + ПАСПОРТ ЗАКВАСКИ
    ========================================================= */
 function renderFinaleBlockMarkup() {
   const checkedCount = DAY7_CHECKLIST.filter((c) => state.day7Checks[c.id]).length;
@@ -664,11 +1281,11 @@ function renderFinaleBlockMarkup() {
   return `
     <div class="card finale-card" id="day7-finale">
       <span class="pill ${allReady ? 'pill--sage' : 'pill--accent'}">
-        ${allReady ? '🎉 Закваска готова к первому хлебу!' : `Финал Дня 7 · отмечено ${checkedCount} из ${DAY7_CHECKLIST.length}`}
+        ${allReady ? '🎉 Закваска сдала экзамен и готова к тесту!' : `Экзамен готовности · отмечено ${checkedCount} из ${DAY7_CHECKLIST.length}`}
       </span>
-      <h3 style="font-size: 1.5rem; margin-top: 10px;">Чек-лист готовности закваски к работе</h3>
+      <h3 style="font-size: 1.5rem; margin-top: 10px;">Чек-лист готовности закваски к первому тартину</h3>
       <p style="color: var(--ink-secondary); margin-top: 6px; font-size: 0.94rem;">
-        Проверь свою банку на пике (через 4–6 часов после кормления). Тест «ложкой в стакан воды» можно сделать ради забавы, но главные критерии — вот эти четыре:
+        Проверь банку на пике (через 5–6 часов после кормления 1:2:2). Если все 4 пункта совпадают — смело открывай Модуль 2!
       </p>
 
       <div class="finale-checklist">
@@ -690,7 +1307,7 @@ function renderFinaleBlockMarkup() {
         <div>
           <h4>Дай своей закваске имя</h4>
           <p>
-            У пекарей всего мира есть добрая традиция — называть свою первую закваску (Клава, Буся, Афанасий, Пышка). Впиши имя и скачай памятный паспорт для Stories или Telegram!
+            У пекарей всего мира есть добрая традиция — называть свою первую закваску (Клава, Буся, Афанасий, Пышка). Впиши имя и скачай памятный паспорт для Stories!
           </p>
           <div class="passport-form">
             <input
@@ -698,7 +1315,7 @@ function renderFinaleBlockMarkup() {
               class="input"
               type="text"
               maxlength="26"
-              placeholder="Например: Клава или Афанасий"
+              placeholder="Например: Клава или Буся"
               value="${escapeAttr(state.starterName || '')}"
             />
             <button type="button" class="btn btn--primary" id="download-passport-btn">
@@ -711,7 +1328,7 @@ function renderFinaleBlockMarkup() {
           <div class="passport-preview__name" id="passport-preview-name">${escapeHtml(displayName)}</div>
           <div class="passport-preview__meta">
             Дата рождения: ${escapeHtml(formatFullDate())}<br />
-            Пережила День 4 · Готова к первому хлебу
+            Сдала экзамен · Готова к первому тартину
           </div>
         </div>
       </div>
@@ -733,9 +1350,7 @@ function bindFinaleEvents() {
   nameInput?.addEventListener('input', (e) => {
     state.starterName = e.target.value;
     saveState(state);
-    if (previewName) {
-      previewName.textContent = e.target.value.trim() || 'Клава';
-    }
+    if (previewName) previewName.textContent = e.target.value.trim() || 'Клава';
   });
 
   document.getElementById('download-passport-btn')?.addEventListener('click', () => {
@@ -830,7 +1445,7 @@ function syncCauldronDefaults() {
   const daySelect = document.getElementById('q-day');
   const tempInput = document.getElementById('q-temp');
   if (daySelect && !daySelect.dataset.touched) {
-    daySelect.value = `День ${state.activeDay}`;
+    daySelect.value = state.activeModule === 'tartine' ? 'Первый тартин' : `Этап ${state.activeDay}`;
   }
   if (tempInput && !tempInput.dataset.touched) {
     tempInput.value = `${state.kitchenTemp} °C`;
@@ -847,13 +1462,13 @@ async function handleQuestionSubmit(e) {
   const submitBtn = document.getElementById('q-submit-btn');
 
   const name = (nameEl?.value || '').trim() || 'Участница';
-  const day = dayEl?.value || `День ${state.activeDay}`;
+  const day = dayEl?.value || `Этап ${state.activeDay}`;
   const temp = (tempEl?.value || '').trim() || `${state.kitchenTemp} °C`;
   const text = (textEl?.value || '').trim();
 
   if (text.length < 5) {
     if (statusEl) {
-      statusEl.textContent = 'Напиши хотя бы пару слов о том, что происходит в банке.';
+      statusEl.textContent = 'Напиши хотя бы пару слов о том, что происходит в банке или с тестом.';
       statusEl.className = 'form-error';
       statusEl.classList.remove('hidden');
     }
@@ -874,15 +1489,13 @@ async function handleQuestionSubmit(e) {
         body: JSON.stringify({ name, day, temp, question: text }),
       });
       const data = await res.json();
-      if (res.ok && data.ok) {
-        sentVia = 'webhook';
-      }
+      if (res.ok && data.ok) sentVia = 'webhook';
     } catch {
       sentVia = 'local';
     }
   }
 
-  const record = {
+  state.questions.unshift({
     id: Date.now(),
     date: new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
     name,
@@ -890,9 +1503,7 @@ async function handleQuestionSubmit(e) {
     temp,
     text,
     sentVia,
-  };
-
-  state.questions.unshift(record);
+  });
   state.questions = state.questions.slice(0, 10);
   saveState(state);
 
@@ -960,9 +1571,14 @@ function ensureDayObj(dayNum) {
   return state.days[dayNum];
 }
 
+function pluralLoaf(n) {
+  if (n === 1) return 'буханка';
+  if (n >= 2 && n <= 4) return 'буханки';
+  return 'буханок';
+}
+
 function openAccessModal() {
-  const modal = document.getElementById('access-modal');
-  modal?.classList.remove('hidden');
+  document.getElementById('access-modal')?.classList.remove('hidden');
   document.getElementById('access-code-input')?.focus();
 }
 

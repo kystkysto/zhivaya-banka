@@ -3,16 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Живая банка — Выводим свою закваску с нуля за 7 дней</title>
+  <title>Живая банка — Выводим свою закваску и печём первый тартин</title>
   <meta
     name="description"
-    content="Уютный интерактивный веб-дневник выведения первой хлебной закваски за 7 дней: точные граммы, короткие видео-ориентиры, панель «Анти-паника» и живой голос автора."
+    content="Уютный интерактивный веб-дневник выведения домашней закваски и выпечки первого тартина + бесплатный калькулятор хлеба на закваске и подарочный сертификат."
   />
   <meta name="theme-color" content="#231A14" />
   <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
   <link rel="manifest" href="manifest.json" />
 
-  <!-- Тёплые шрифты с полной кириллицей: Lora + Onest -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -35,19 +34,20 @@
         <img src="assets/icons/favicon.svg" alt="" class="brand__icon" />
         <span>
           <span data-brand-name>Живая банка</span>
-          <span class="brand__sub" data-lesson-badge>Урок №1 · 7 дней</span>
+          <span class="brand__sub" data-lesson-badge>Закваска с нуля · Первый хлеб</span>
         </span>
       </a>
 
       <!-- Кнопки на Витрине -->
       <div class="topbar__actions" id="topbar-landing-actions">
+        <a href="#calculator" class="btn btn--ghost btn--sm topbar__hide-mobile">Калькулятор</a>
         <button type="button" class="btn btn--ghost btn--sm" data-action="open-access-modal">
           Войти по коду
         </button>
         <button type="button" class="btn btn--soft btn--sm" data-action="open-demo" data-demo-only>
           Демо
         </button>
-        <a href="#pricing" class="btn btn--primary btn--sm topbar__hide-mobile">Начать урок</a>
+        <a href="#pricing" class="btn btn--primary btn--sm topbar__hide-mobile">Тарифы</a>
       </div>
 
       <!-- Кнопки внутри Рабочей зоны -->
@@ -69,29 +69,25 @@
     <section class="hero" id="top">
       <div class="container hero__grid">
         <div>
-          <span class="pill pill--accent" data-lesson-badge>Урок №1 · 7 дней</span>
+          <span class="pill pill--accent" data-lesson-badge>Закваска с нуля · Первый хлеб</span>
           <h1 class="hero__title">
-            Выводим свою <em>живую закваску</em> за 7 дней — без страха и снобизма
+            Выводим свою <em>живую закваску</em> и печём первый тартин — без страха и снобизма
           </h1>
           <p class="hero__lead">
-            Не сухой PDF и не нудные часовые лекции. Это тёплый карманный веб-дневник на твоём телефоне:
-            точные граммы на каждый день, короткие видео-ориентиры нормы и кнопка «Анти-паника» на случай,
-            если банка внезапно притворится мёртвой.
+            Не сухой PDF и не часовые лекции. Это тёплый карманный веб-дневник на твоём телефоне:
+            проверенный ржано-пшеничный маршрут по этапам, короткие видео-ориентиры, кнопка «Анти-паника»
+            и пошаговый рецепт хрустящего хлеба за 24 часа.
           </p>
 
           <div class="hero__cta-row">
-            <a href="#pricing" class="btn btn--primary btn--lg">
-              Открыть Урок №1 · <span class="tabular" data-price>990 ₽</span>
-            </a>
-            <button type="button" class="btn btn--ghost btn--lg" data-action="open-access-modal">
-              У меня уже есть доступ
-            </button>
+            <a href="#pricing" class="btn btn--primary btn--lg">Выбрать тариф · от 990 ₽</a>
+            <a href="#calculator" class="btn btn--ghost btn--lg">Бесплатный калькулятор</a>
           </div>
 
           <div class="hero__meta">
-            <span>⏱ 5 минут в день на кухне</span>
+            <span>⏱ 10 минут утром и вечером</span>
             <span>🎬 6 коротких видео-ориентиров</span>
-            <span>📱 Работает прямо с телефона</span>
+            <span>🎁 Можно подарить сертификатом</span>
           </div>
         </div>
 
@@ -103,54 +99,113 @@
             />
           </div>
           <div class="hero__note-card">
-            <div class="hero__note-tag">Голос автора · <span data-author-name>Аня</span></div>
+            <div class="hero__note-tag">Голос автора · <span data-author-name>Вика</span></div>
             <p class="hero__note-text" data-author-quote>
-              «Не пугайся, на четвёртый день внутри идёт передел власти — это нормально.»
+              «10 минут утром и вечером с банкой — твой личный якорь спокойствия.»
             </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Почему новички бросают -->
-    <section class="landing-section">
+    <!-- 5 карточек Вики: Зачем печь хлеб на своей закваске? -->
+    <section class="landing-section" id="why-bread">
       <div class="container">
         <div class="section-head">
-          <span class="pill">Знакомая история?</span>
-          <h2>Почему 8 из 10 первых заквасок улетают в мусорку — и почему с твоей так не будет</h2>
+          <span class="pill">Философия и смысл</span>
+          <h2>Зачем печь хлеб на своей закваске?</h2>
           <p>
-            Обычно дело не в «не тех руках». Просто бесплатные рецепты в интернете молчат про три момента,
-            на которых паникуют абсолютно все.
+            Это гораздо больше, чем «ещё один кулинарный рецепт». Это тихий ритуал, живая биология
+            и настоящий домашний хлеб из трёх чистых ингредиентов.
           </p>
         </div>
 
-        <div class="pain-grid">
-          <article class="card pain-card">
-            <div class="pain-card__num">01</div>
-            <h3>Ловушка четвёртого дня</h3>
-            <p>
-              На 2–3 день банка красиво бурлит, а на 4-й вдруг затихает и странно пахнет. Новичок думает «она сдохла»
-              и выливает её в раковину — ровно за шаг до пробуждения настоящих дрожжей.
-            </p>
-          </article>
+        <div class="why-grid" id="why-cards-grid"></div>
+      </div>
+    </section>
 
-          <article class="card pain-card">
-            <div class="pain-card__num">02</div>
-            <h3>«А это уже норма или нет?»</h3>
-            <p>
-              Фраза «консистенция густой сметаны и мелкое кружево пузырей» мало о чём говорит в первый раз.
-              Поэтому в ключевые дни (1, 3, 5, 7) у тебя есть 20-секундный видео-ориентир крупным планом.
-            </p>
-          </article>
+    <!-- Бесплатный калькулятор хлеба (магнит + вирусный крючок) -->
+    <section class="landing-section" id="calculator">
+      <div class="container">
+        <div class="section-head">
+          <span class="pill pill--sage">Бесплатный инструмент · Сохрани в закладки</span>
+          <h2>Умный калькулятор хлеба на закваске</h2>
+          <p>
+            Выбери вид хлеба, вес муки и время утреннего старта — калькулятор сам посчитает точные граммы
+            (включая ввод воды в два этапа и утреннюю опару) и построит спокойный 24-часовой таймлайн,
+            чтобы не пришлось печь хлеб в 3 часа ночи.
+          </p>
+        </div>
 
-          <article class="card pain-card">
-            <div class="pain-card__num">03</div>
-            <h3>Жалко выкидывать полпачки муки</h3>
-            <p>
-              Старые рецепты требуют кормить по 100 г муки в день — половину приходится выбрасывать.
-              Мы работаем на бережных малых граммовках (30 г): за всю неделю уйдёт меньше половины пачки.
-            </p>
-          </article>
+        <div class="card calc-shell">
+          <div class="calc-presets" id="calc-presets"></div>
+
+          <div class="calc-grid">
+            <div class="calc-controls">
+              <div class="calc-control-box">
+                <div class="calc-control-head">
+                  <label for="calc-flour-slider">Общий вес муки</label>
+                  <span class="calc-control-val tabular" id="calc-flour-val">500 г</span>
+                </div>
+                <div class="calc-quick-chips" id="calc-flour-quick"></div>
+                <input
+                  type="range"
+                  id="calc-flour-slider"
+                  class="temp-slider"
+                  min="250"
+                  max="1250"
+                  step="25"
+                  value="500"
+                />
+              </div>
+
+              <div class="calc-control-box">
+                <div class="calc-control-head">
+                  <label for="calc-hydration-slider">Гидратация (влажность теста)</label>
+                  <span class="calc-control-val tabular" id="calc-hydration-val">70%</span>
+                </div>
+                <input
+                  type="range"
+                  id="calc-hydration-slider"
+                  class="temp-slider"
+                  min="64"
+                  max="80"
+                  step="1"
+                  value="70"
+                />
+                <div class="temp-scale tabular" style="margin-top: 2px;">
+                  <span>64% (плотнее)</span>
+                  <span>70% (новичку)</span>
+                  <span>74–80% (кружево)</span>
+                </div>
+              </div>
+
+              <div class="calc-control-box">
+                <div class="calc-control-head">
+                  <label for="calc-start-time">Во сколько покормишь закваску?</label>
+                  <input
+                    type="time"
+                    id="calc-start-time"
+                    class="input tabular"
+                    style="width: auto; padding: 6px 10px;"
+                    value="08:30"
+                  />
+                </div>
+                <p id="calc-preset-note" style="font-size: 0.85rem; color: var(--ink-secondary);"></p>
+              </div>
+
+              <button type="button" class="btn btn--ghost" id="calc-copy-btn">
+                📋 Скопировать рецепт в заметки / поделиться
+              </button>
+            </div>
+
+            <div class="calc-results" id="calc-results"></div>
+          </div>
+
+          <div class="calc-bridge">
+            <p>Хочешь вывести свою закваску с нуля и испечь этот тартин пошагово — без страха и угадываний?</p>
+            <a href="#pricing" class="btn btn--primary">Открыть доступ →</a>
+          </div>
         </div>
       </div>
     </section>
@@ -173,32 +228,33 @@
             <span class="pill pill--accent">Посмотри за 24 секунды</span>
             <h2>Уютная кухня вместо «высокого пекарского искусства»</h2>
             <p>
-              Короткие тактильные ролики по 20–25 секунд — с фактурой стекла, муки, живых пузырьков и моим
-              спокойным закадровым голосом, без академического снобизма и затянутых лекций.
+              Короткие тактильные ролики по 20–25 секунд — стекло, мука, живые пузырьки и спокойный голос
+              автора. А главное — честная проверенная технология: старт на ржаной, плавный переход на
+              пшеничную и <strong>«правило шага назад»</strong>, если банка вдруг замерла.
             </p>
             <blockquote class="voice-quote" data-author-quote>
-              «Я не буду читать лекцию про биохимию зерна с умным видом. Просто побуду рядом семь дней.»
+              «10 минут утром и вечером с банкой — твой личный якорь спокойствия.»
             </blockquote>
             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
               <button type="button" class="btn btn--primary" data-action="open-demo" data-demo-only>
-                Заглянуть внутрь (демо) →
+                Посмотреть всё изнутри (демо) →
               </button>
-              <a href="#pricing" class="btn btn--soft">Перейти к доступу</a>
+              <a href="#pricing" class="btn btn--soft">Смотреть тарифы</a>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Интерактивное превью 7 дней -->
+    <!-- Интерактивное превью 7 этапов -->
     <section class="landing-section">
       <div class="container">
         <div class="section-head">
-          <span class="pill">Маршрут на неделю</span>
-          <h2>Покликай дни — посмотри, что будет происходить в твоей банке</h2>
+          <span class="pill">Честный маршрут · 7 этапов (ориентир 7–12 дней)</span>
+          <h2>Покликай этапы — посмотри, как закваска оживает без стресса</h2>
           <p>
-            Каждый день занимает 3–5 минут утром. В закрытой Рабочей зоне тебя ждут точные граммовки,
-            видео-ориентиры, чек-боксы и учёт температуры именно твоей кухни.
+            У всех разная кухня и температура, поэтому мы идём не слепо по календарю, а по живым знакам
+            в банке: от 100% ржаного старта до сильной пшеничной закваски 1:2:2.
           </p>
         </div>
 
@@ -207,104 +263,141 @@
       </div>
     </section>
 
-    <!-- Что внутри -->
-    <section class="landing-section">
-      <div class="container">
-        <div class="section-head">
-          <span class="pill">Как всё устроено внутри</span>
-          <h2>Всё, чтобы спокойно дойти до первого хрустящего хлеба</h2>
-        </div>
-
-        <div class="inside-grid">
-          <article class="card inside-card">
-            <div class="inside-card__icon">📅</div>
-            <div>
-              <h3>Интерактивный дневник Дней 1–7</h3>
-              <p>
-                Вкладки по дням с реальными датами от твоего старта, чек-боксы кормления и роста,
-                личные заметки о банке (всё само сохраняется в браузере телефона) и «Термометр твоей кухни».
-              </p>
-            </div>
-          </article>
-
-          <article class="card inside-card">
-            <div class="inside-card__icon">🎬</div>
-            <div>
-              <h3>Короткие видео-ориентиры нормы</h3>
-              <p>
-                Вводный ролик + ключевые дни (1, 3, 5, 7) + разбор частых ситуаций. Сжаты специально под
-                мобильный интернет: открываются мгновенно прямо у кухонного стола.
-              </p>
-            </div>
-          </article>
-
-          <article class="card inside-card">
-            <div class="inside-card__icon">🛟</div>
-            <div>
-              <h3>Панель «Анти-паника» в один клик</h3>
-              <p>
-                Ложный старт, серая жидкость сверху, запах ацетона, тишина на 5-й день, сухая корка и честное
-                правило про плесень: спокойное объяснение + 1–2 шага спасения.
-              </p>
-            </div>
-          </article>
-
-          <article class="card inside-card">
-            <div class="inside-card__icon">🫖</div>
-            <div>
-              <h3>«Вопросы в общий котёл» + разборы в ТГ</h3>
-              <p>
-                Задаёшь вопрос прямо со страницы урока — а я регулярно собираю самые частые ситуации и
-                разбираю их в нашем тёплом Telegram-канале.
-              </p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Тариф и вход -->
+    <!-- Тарифная сетка (2 тарифа) + Подарочный сертификат -->
     <section class="landing-section" id="pricing">
       <div class="container">
-        <div class="card pricing-card">
+        <div class="section-head">
+          <span class="pill pill--sage">Старт в любой день · Доступ навсегда</span>
+          <h2>Выбери свой формат</h2>
+          <p>
+            Открывается сразу после оплаты по ссылке или коду. Можно добавить на экран «Домой» в телефоне
+            и пользоваться на кухне как личным приложением.
+          </p>
+        </div>
+
+        <div class="tiers-grid">
+          <!-- Тариф 1: Базовый -->
+          <article class="card tier-card">
+            <div>
+              <span class="pill">Тариф 1</span>
+              <h3>Базовый: Закваска с нуля</h3>
+              <p class="tier-card__desc">
+                Чтобы спокойно, без страха и лишних трат вывести свою первую живую закваску и не отправить её в раковину на 4-й день.
+              </p>
+              <ul class="pricing-list">
+                <li>Интерактивный дневник на 7 этапов с сохранением прогресса и заметок</li>
+                <li>Два масштаба граммовок (бережная 50 г и классическая 100 г муки)</li>
+                <li>Чек-лист инвентаря, рецепт рабочей пшеничной смеси и «Термометр кухни»</li>
+                <li>Блок «Анти-паника» с главным «Правилом шага назад» и видео-ориентирами</li>
+                <li>Форма «Вопросы в общий котёл» + разборы в ТГ-канале и Паспорт закваски</li>
+              </ul>
+            </div>
+
+            <div class="tier-card__footer">
+              <div class="tier-price-row">
+                <span class="pricing-box__current tabular" data-price-base>990 ₽</span>
+                <span class="pricing-box__old tabular" data-old-price-base>1 590 ₽</span>
+              </div>
+              <div class="pricing-box__actions">
+                <a href="#" target="_blank" rel="noopener" class="btn btn--dark btn--lg" data-payment-base>
+                  Выбрать Базовый
+                </a>
+                <button type="button" class="btn btn--ghost btn--sm" data-action="open-access-modal">
+                  У меня уже есть код доступа
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Тариф 2: Расширенный (главный драйвер выручки) -->
+          <article class="card tier-card tier-card--featured">
+            <div>
+              <span class="pill pill--accent">Выбор большинства · Полный путь</span>
+              <h3>Расширенный: Закваска + Первый хлеб и бонусы</h3>
+              <p class="tier-card__desc">
+                От пустой стеклянной банки до первого румяного тартина с хрустящей корочкой, багетов и умной заготовки хлеба впрок.
+              </p>
+              <ul class="pricing-list">
+                <li><strong>Всё из тарифа «Базовый»</strong> (дневник, видео-ориентиры, Анти-паника, ТГ-разборы)</li>
+                <li><strong>Модуль 2: «Первый тартин за 24 часа»</strong> — 10 пошаговых шагов с чек-листами, трекером 4 обминок, секретом льняной ткани и выпечкой с паром</li>
+                <li><strong>Дополнительные рецепты:</strong> хрустящий багет на закваске + хлеб долгой холодной ферментации и заморозка впрок</li>
+                <li><strong>Мини-шпаргалка «Куда деть остатки закваски за 15 минут»</strong> (крекеры, оладьи, лепёшка на сковороде)</li>
+              </ul>
+            </div>
+
+            <div class="tier-card__footer">
+              <div class="tier-price-row">
+                <span class="pricing-box__current tabular" data-price-pro>2 490 ₽</span>
+                <span class="pricing-box__old tabular" data-old-price-pro>3 490 ₽</span>
+              </div>
+              <div class="pricing-box__actions">
+                <a href="#" target="_blank" rel="noopener" class="btn btn--primary btn--lg" data-payment-pro>
+                  Открыть Расширенный доступ
+                </a>
+                <button type="button" class="btn btn--soft btn--sm" data-action="open-demo" data-demo-only>
+                  Посмотреть оба модуля в демо-режиме
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Подарочный сертификат -->
+        <div class="gift-section" id="gift-section">
           <div>
-            <span class="pill pill--sage">Старт в любой удобный день</span>
-            <h2 style="font-size: clamp(1.7rem, 3.2vw, 2.3rem); margin-top: 10px;">
-              Урок №1: «Живая банка за 7 дней»
-            </h2>
-            <p style="color: var(--ink-secondary); margin-top: 8px;">
-              Открывается сразу после оплаты по ссылке или коду. Можно добавить на экран «Домой» в телефоне
-              и пользоваться как личным приложением без паролей и вечных логинов.
+            <span class="pill pill--amber">🎁 Подарочный сертификат</span>
+            <h3 style="font-size: clamp(1.5rem, 3vw, 2.05rem); margin: 12px 0 10px;">
+              Подари близкому человеку эстетичное хобби и запах свежего хлеба по утрам
+            </h3>
+            <p style="color: var(--ink-secondary); font-size: 0.95rem; margin-bottom: 18px;">
+              Идеальный подарок подруге, сестре, маме или коллеге. После оплаты ты сразу получаешь
+              кашемирово-бежевую электронную открытку с личным пожеланием и промокодом — остаётся
+              только переслать в мессенджер или распечатать.
             </p>
-            <ul class="pricing-list">
-              <li>Интерактивный 7-дневный дневник с сохранением прогресса и заметок</li>
-              <li>Умный «Термометр кухни» (подстройка воды и места от +19 до +28 °C)</li>
-              <li>6 коротких видео-ориентиров нормы и частых ситуаций</li>
-              <li>Панель «Анти-паника» с пошаговым спасением закваски</li>
-              <li>Форма «Вопросы в общий котёл» + доступ к разборам в ТГ-канале</li>
-              <li>Финальный чек-лист Дня 7, «Паспорт закваски» и мостик в Урок №2</li>
-            </ul>
+
+            <div class="scale-switcher__btns" style="margin-bottom: 14px;">
+              <button type="button" class="scale-btn" data-gift-tier="base">Базовый · 990 ₽</button>
+              <button type="button" class="scale-btn is-active" data-gift-tier="pro">Расширенный · 2 490 ₽</button>
+            </div>
+
+            <div class="field">
+              <label for="gift-recipient-input">Кому дарим? (подставится на открытку)</label>
+              <input id="gift-recipient-input" class="input" type="text" maxlength="32" value="Кати" placeholder="Например: Любимой сестре Кате" />
+            </div>
+
+            <div class="field">
+              <label for="gift-note-input">Короткое пожелание на сертификат</label>
+              <input
+                id="gift-note-input"
+                class="input"
+                type="text"
+                maxlength="140"
+                value="Пусть на твоей кухне всегда пахнет уютом, тишиной и свежим хлебом по утрам."
+              />
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <a href="#" target="_blank" rel="noopener" class="btn btn--dark" data-payment-gift>
+                Купить в подарок →
+              </a>
+              <button type="button" class="btn btn--ghost" id="gift-download-btn">
+                Скачать пример открытки PNG
+              </button>
+            </div>
           </div>
 
-          <div class="pricing-box">
-            <span class="pill pill--accent">Доступ навсегда</span>
-            <div class="pricing-box__price">
-              <span class="pricing-box__current tabular" data-price>990 ₽</span>
-              <span class="pricing-box__old tabular" data-old-price>1 690 ₽</span>
+          <div class="gift-card-preview" aria-label="Превью подарочного сертификата">
+            <div class="gift-card-preview__kicker">Подарочный сертификат</div>
+            <div class="gift-card-preview__brand" data-brand-name>Живая банка</div>
+            <div style="font-size: 0.78rem; color: var(--ink-muted);">Эстетичное хобби и ритуал свежего хлеба</div>
+            <div class="gift-card-preview__to" id="gift-preview-to">Кати</div>
+            <p class="gift-card-preview__note" id="gift-preview-note">
+              «Пусть на твоей кухне всегда пахнет уютом, тишиной и свежим хлебом по утрам.»
+            </p>
+            <div class="gift-card-preview__tier" id="gift-preview-tier">
+              Расширенный: Закваска + Первый хлеб и бонусы · 2 490 ₽
             </div>
-            <p class="pricing-box__note">Разовая оплата · без подписок и привязки к потокам</p>
-
-            <div class="pricing-box__actions">
-              <a href="#" target="_blank" rel="noopener" class="btn btn--primary btn--lg" data-payment-link>
-                Оплатить и получить доступ
-              </a>
-              <button type="button" class="btn btn--ghost" data-action="open-access-modal">
-                У меня уже есть код доступа
-              </button>
-              <button type="button" class="btn btn--soft btn--sm" data-action="open-demo" data-demo-only>
-                Посмотреть полную Рабочую зону (демо)
-              </button>
-            </div>
+            <span class="gift-card-preview__code" id="gift-preview-code">GIFT2026</span>
           </div>
         </div>
       </div>
@@ -312,122 +405,132 @@
   </main>
 
   <!-- =======================================================
-       2. ЗАКРЫТАЯ РАБОЧАЯ ЗОНА (ДНЕВНИК 1–7)
+       2. ЗАКРЫТАЯ РАБОЧАЯ ЗОНА
        ======================================================= -->
   <main id="workspace-view" class="workspace hidden">
     <div class="container container--narrow">
       <!-- Приветствие и прогресс -->
       <section class="card ws-hero">
         <div>
-          <span class="pill pill--sage">Доступ открыт · Рабочая зона</span>
-          <h1 class="ws-hero__title">Твой дневник первой закваски</h1>
+          <span class="pill pill--sage" id="ws-tier-badge">Доступ открыт</span>
+          <h1 class="ws-hero__title">Твой дневник закваски и хлеба</h1>
           <p class="ws-hero__sub">
-            Заходи сюда раз в день на 5 минут. Отмечай кормления, сверяйся с видео-ориентирами — всё
-            автоматически сохраняется прямо в этом браузере.
+            Иди в своём спокойном темпе — закваска не смотрит в календарь. Отмечай этапы и обминки,
+            всё сохраняется автоматически прямо в браузере.
           </p>
         </div>
 
         <div class="ws-progress-box">
           <div class="ws-progress-box__top">
-            <span id="ws-progress-count" class="tabular">0 из 7 дней</span>
+            <span id="ws-progress-count" class="tabular">0 из 7 этапов</span>
             <span id="ws-progress-pct" class="tabular" style="color: var(--accent);">0%</span>
           </div>
           <div class="ws-progress-bar">
             <div class="ws-progress-bar__fill" id="ws-progress-fill" style="width: 0%;"></div>
           </div>
           <div class="ws-start-date">
-            <span id="ws-start-date-label">Нажми «Я стартую сегодня»</span>
+            <span id="ws-start-date-label">Нажми «Старт сегодня»</span>
             <div style="display: flex; gap: 6px;">
               <button type="button" class="btn btn--soft btn--sm" id="start-today-btn">Старт сегодня</button>
-              <button type="button" class="btn btn--ghost btn--sm" id="reset-progress-btn" title="Начать заново">Сброс</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="reset-progress-btn">Сброс</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Якорная навигация -->
-      <nav class="ws-subnav" aria-label="Разделы рабочей зоны">
-        <a href="#prep-section" class="ws-subnav__btn">🧰 Подготовка и температура</a>
-        <a href="#diary-section" class="ws-subnav__btn">📅 Дневник (Дни 1–7)</a>
-        <a href="#panic-section" class="ws-subnav__btn">🛟 Анти-паника</a>
-        <a href="#cauldron-section" class="ws-subnav__btn">🫖 Вопросы в общий котёл</a>
-        <a href="#lesson2-section" class="ws-subnav__btn">🍞 Урок №2</a>
-      </nav>
+      <!-- Переключатель 3 модулей -->
+      <nav class="module-switcher" id="module-switcher" aria-label="Модули курса"></nav>
 
-      <!-- Подготовка, Вводное видео и Термометр кухни -->
-      <section class="card prep-accordion" id="prep-section">
-        <button type="button" class="prep-accordion__toggle" id="prep-toggle-btn">
-          <div class="prep-accordion__left">
-            <span class="prep-accordion__title">Перед стартом: вводное видео, инвентарь и климат кухни</span>
-            <span class="pill" id="prep-counter">0/6 готово</span>
+      <!-- МОДУЛЬ 1: ВЫВОДИМ ЗАКВАСКУ (7 ЭТАПОВ) -->
+      <div id="module-starter">
+        <!-- Подготовка, Пшеничная смесь, Вводное видео и Термометр -->
+        <section class="card prep-accordion" id="prep-section">
+          <button type="button" class="prep-accordion__toggle" id="prep-toggle-btn">
+            <div class="prep-accordion__left">
+              <span class="prep-accordion__title">Перед стартом: пшеничная смесь, инвентарь и тепло кухни</span>
+              <span class="pill" id="prep-counter">0/6 готово</span>
+            </div>
+            <span class="panic-item__chevron" id="prep-chevron" aria-hidden="true">▾</span>
+          </button>
+
+          <div class="prep-accordion__body" id="prep-body">
+            <div class="prep-grid">
+              <div>
+                <h3 style="font-size: 1.05rem; margin-bottom: 10px;">Что приготовить до Этапа 1</h3>
+                <div class="prep-checklist" id="prep-checklist"></div>
+              </div>
+
+              <div style="display: grid; gap: 16px; align-content: start;">
+                <div class="video-card">
+                  <video
+                    class="video-card__player"
+                    controls
+                    playsinline
+                    preload="metadata"
+                    poster="assets/images/hero-kitchen.jpg"
+                  >
+                    <source src="assets/video/intro.mp4" type="video/mp4" />
+                  </video>
+                  <div class="video-card__body">
+                    <div class="video-card__meta">
+                      <span>🎬 Вводное видео</span>
+                      <span class="tabular">0:24</span>
+                    </div>
+                    <div class="video-card__title">Привет! Как мы спокойно выведем закваску</div>
+                  </div>
+                </div>
+
+                <div class="temp-widget">
+                  <div class="temp-widget__head">
+                    <div>
+                      <strong style="font-size: 0.94rem;">Температура места для банки</strong>
+                      <div style="font-size: 0.8rem; color: var(--ink-muted);">На старте закваска любит 26–30 °C</div>
+                    </div>
+                    <span class="temp-widget__val tabular" id="kitchen-temp-value">26 °C</span>
+                  </div>
+                  <input
+                    type="range"
+                    id="kitchen-temp-slider"
+                    class="temp-slider"
+                    min="19"
+                    max="30"
+                    step="1"
+                    value="26"
+                    aria-label="Температура места для банки"
+                  />
+                  <div class="temp-scale tabular">
+                    <span>19 °C (греть!)</span>
+                    <span>26–29 °C (идеал)</span>
+                    <span>30 °C (макс)</span>
+                  </div>
+                  <div class="temp-advice" id="kitchen-temp-advice"></div>
+                </div>
+              </div>
+            </div>
           </div>
-          <span class="panic-item__chevron" id="prep-chevron" aria-hidden="true">▾</span>
-        </button>
+        </section>
 
-        <div class="prep-accordion__body" id="prep-body">
-          <div class="prep-grid">
-            <div>
-              <h3 style="font-size: 1.05rem; margin-bottom: 10px;">Что поставить на стол в День 1</h3>
-              <div class="prep-checklist" id="prep-checklist"></div>
-            </div>
-
-            <div style="display: grid; gap: 16px; align-content: start;">
-              <!-- Вводное видео -->
-              <div class="video-card">
-                <video
-                  class="video-card__player"
-                  controls
-                  playsinline
-                  preload="metadata"
-                  poster="assets/images/hero-kitchen.jpg"
-                >
-                  <source src="assets/video/intro.mp4" type="video/mp4" />
-                </video>
-                <div class="video-card__body">
-                  <div class="video-card__meta">
-                    <span>🎬 Вводное видео урока</span>
-                    <span class="tabular">0:24</span>
-                  </div>
-                  <div class="video-card__title">Привет! Как пройдут наши 7 дней</div>
-                </div>
-              </div>
-
-              <!-- Термометр кухни -->
-              <div class="temp-widget">
-                <div class="temp-widget__head">
-                  <div>
-                    <strong style="font-size: 0.94rem;">Термометр твоей кухни</strong>
-                    <div style="font-size: 0.8rem; color: var(--ink-muted);">Подвинь ползунок под свою комнату</div>
-                  </div>
-                  <span class="temp-widget__val tabular" id="kitchen-temp-value">24 °C</span>
-                </div>
-                <input
-                  type="range"
-                  id="kitchen-temp-slider"
-                  class="temp-slider"
-                  min="19"
-                  max="28"
-                  step="1"
-                  value="24"
-                  aria-label="Температура на кухне"
-                />
-                <div class="temp-scale tabular">
-                  <span>19 °C (свежо)</span>
-                  <span>24 °C (идеал)</span>
-                  <span>28 °C (жарко)</span>
-                </div>
-                <div class="temp-advice" id="kitchen-temp-advice"></div>
-              </div>
-            </div>
+        <!-- Переключатель размера порции муки -->
+        <div class="scale-switcher">
+          <span><strong>Объём кормления на Этапах 1–5:</strong> меньше отходов или классический объём?</span>
+          <div class="scale-switcher__btns">
+            <button type="button" class="scale-btn is-active" data-scale-btn="economy">Бережная (50 г муки)</button>
+            <button type="button" class="scale-btn" data-scale-btn="classic">Классическая (100 г муки)</button>
           </div>
         </div>
-      </section>
 
-      <!-- Дневник: Переключатель Дней 1–7 -->
-      <section id="diary-section">
-        <div class="day-tabs" id="day-tabs" role="tablist" aria-label="Дни выведения закваски"></div>
-        <article class="card day-stage" id="day-stage"></article>
-      </section>
+        <!-- Вкладки Этапов 1–7 -->
+        <section id="diary-section">
+          <div class="day-tabs" id="day-tabs" role="tablist" aria-label="Этапы выведения закваски"></div>
+          <article class="card day-stage" id="day-stage"></article>
+        </section>
+      </div>
+
+      <!-- МОДУЛЬ 2: ПЕРВЫЙ ТАРТИН ЗА 24 ЧАСА -->
+      <section id="module-tartine" class="hidden"></section>
+
+      <!-- БОНУСЫ: БАГЕТ, ХОЛОДНАЯ ФЕРМЕНТАЦИЯ/ЗАМОРОЗКА, ОСТАТКИ -->
+      <section id="module-bonuses" class="hidden"></section>
 
       <!-- Панель «Анти-паника: что-то пошло не так» -->
       <section class="ws-section" id="panic-section">
@@ -435,8 +538,8 @@
           <span class="pill pill--amber">🛟 Скорая кухонная помощь</span>
           <h2>Анти-паника: что-то пошло не так</h2>
           <p>
-            Спойлер: в 95% случаев твоя закваска жива и просто просит тепла, времени или свежего кормления.
-            Открой свою ситуацию — внутри спокойное объяснение и 1–2 шага спасения.
+            В 95% случаев банку не нужно выливать — достаточно сделать шаг назад с ржаной мукой или дать ей тепла.
+            Открой свою ситуацию ниже:
           </p>
         </div>
 
@@ -449,8 +552,8 @@
           <span class="pill pill--accent">🫖 Обратная связь без одиночества</span>
           <h2>Вопросы в общий котёл</h2>
           <p>
-            Если твоя банка устроила сюрприз, которого нет в «Анти-панике» — напиши сюда. Все самые интересные
-            и частые вопросы я регулярно разбираю в нашем Telegram-канале.
+            Если твоя банка или тесто устроили сюрприз — напиши сюда. Самые частые и интересные вопросы я регулярно
+            разбираю в нашем Telegram-канале.
           </p>
         </div>
 
@@ -463,45 +566,43 @@
                   <input id="q-name" class="input" type="text" placeholder="Например: Оля" />
                 </div>
                 <div class="field">
-                  <label for="q-day">Твой день сейчас</label>
+                  <label for="q-day">Твой этап сейчас</label>
                   <select id="q-day" class="select">
-                    <option value="Подготовка">Ещё готовлюсь</option>
-                    <option value="День 1">День 1</option>
-                    <option value="День 2">День 2</option>
-                    <option value="День 3">День 3</option>
-                    <option value="День 4">День 4</option>
-                    <option value="День 5">День 5</option>
-                    <option value="День 6">День 6</option>
-                    <option value="День 7">День 7</option>
-                    <option value="После 7 дня">Уже после 7-го дня</option>
+                    <option value="Подготовка">Подготовка</option>
+                    <option value="Этап 1">Этап 1 (Ржаная)</option>
+                    <option value="Этап 2">Этап 2 (50/50)</option>
+                    <option value="Этап 3">Этап 3 (20% + тишина)</option>
+                    <option value="Этап 4">Этап 4 (Ритм 12ч)</option>
+                    <option value="Этап 5">Этап 5 (1:2:2)</option>
+                    <option value="Этап 6">Этап 6 (Экзамен)</option>
+                    <option value="Этап 7">Этап 7 (Готова)</option>
+                    <option value="Первый тартин">Первый тартин</option>
                   </select>
                 </div>
               </div>
 
               <div class="field">
-                <label for="q-temp">Температура на кухне и какая мука?</label>
+                <label for="q-temp">Температура рядом с банкой и какая мука?</label>
                 <input
                   id="q-temp"
                   class="input"
                   type="text"
-                  placeholder="Например: 23 °C, пшеничная ЦЗ + высший сорт"
+                  placeholder="Например: 25 °C, ржаная обдирная + пшеничная смесь"
                 />
               </div>
 
               <div class="field">
-                <label for="q-text">Расскажи, что происходит в банке</label>
+                <label for="q-text">Расскажи, что происходит в банке или с тестом</label>
                 <textarea
                   id="q-text"
                   class="textarea"
-                  placeholder="Как выглядит, как пахнет, на сколько поднялась и что тебя смутило..."
+                  placeholder="Как выглядит, как пахнет, на сколько выросла, пробовала ли шаг назад с ржаной..."
                 ></textarea>
               </div>
 
-              <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                <button type="submit" class="btn btn--primary" id="q-submit-btn">
-                  Бросить вопрос в общий котёл
-                </button>
-              </div>
+              <button type="submit" class="btn btn--primary" id="q-submit-btn">
+                Бросить вопрос в общий котёл
+              </button>
               <div id="q-status" class="hidden" style="margin-top: 12px;"></div>
             </form>
 
@@ -513,10 +614,10 @@
 
           <aside class="cauldron-tg-box">
             <span class="pill pill--accent" style="align-self: flex-start;">Разборы выходят здесь</span>
-            <h3 data-tg-name>Тёплая кухня · Хлеб и мультики</h3>
+            <h3 data-tg-name>Тёплая кухня · Хлеб и ритуалы</h3>
             <p>
               Подпишись на Telegram-канал, чтобы не пропустить общий разбор твоего вопроса — там же живут
-              мои мультики, живая «кухня за кадром» и банки других участниц.
+              мультики, «кухня за кадром» и первые буханки участниц.
             </p>
             <a href="#" target="_blank" rel="noopener" class="btn btn--primary" data-tg-link>
               Канал <span data-tg-handle>@teplaya_banka</span> →
@@ -525,29 +626,6 @@
               Заглянуть в Instagram
             </a>
           </aside>
-        </div>
-      </section>
-
-      <!-- Мостик в Урок №2 -->
-      <section class="ws-section" id="lesson2-section">
-        <div class="lesson2-bridge">
-          <img
-            src="assets/images/lesson2-bread.jpg"
-            alt="Свежеиспечённый ремесленный круглый хлеб на закваске в разрезе на деревянной доске"
-            class="lesson2-bridge__img"
-          />
-          <div class="lesson2-bridge__body">
-            <span class="pill pill--accent" style="align-self: flex-start;">Следующий шаг после Дня 7</span>
-            <h3 data-lesson2-title>Урок №2: Первый хлеб на своей закваске</h3>
-            <p data-lesson2-subtitle>
-              Тёплый, хрустящий, без тестомеса и без шаманства — в обычной домашней духовке.
-            </p>
-            <div style="margin-top: 6px;">
-              <a href="#" target="_blank" rel="noopener" class="btn btn--primary" data-lesson2-link>
-                <span data-lesson2-cta>Узнать про Урок №2 в канале</span> →
-              </a>
-            </div>
-          </div>
         </div>
       </section>
     </div>
@@ -560,12 +638,12 @@
     <div class="container footer__inner">
       <div>
         <strong data-brand-name>Живая банка</strong> ·
-        <span data-author-signature>Твой спокойный проводник на кухне</span>
+        <span data-author-signature>Тихий ритуал и запах свежего хлеба по утрам</span>
       </div>
       <div class="footer__links">
+        <a href="#calculator" data-action="go-landing">Калькулятор</a>
         <a href="#" target="_blank" rel="noopener" data-tg-link>Telegram-канал</a>
         <a href="#" target="_blank" rel="noopener" data-ig-link>Instagram</a>
-        <a href="#top" data-action="go-landing">Витрина урока</a>
         <a href="#diary-section" data-action="go-workspace">Рабочая зона</a>
       </div>
     </div>
@@ -578,9 +656,9 @@
     <div class="modal">
       <button type="button" class="modal__close" id="access-modal-close" aria-label="Закрыть">✕</button>
       <span class="pill pill--accent" style="margin-bottom: 10px;">Закрытая Рабочая зона</span>
-      <h2 class="modal__title" id="access-modal-title">Вход в дневник закваски</h2>
+      <h2 class="modal__title" id="access-modal-title">Вход по коду или сертификату</h2>
       <p class="modal__desc">
-        Введи код доступа из сообщения после оплаты. Браузер запомнит тебя, и больше вводить код не придётся.
+        Введи код доступа из сообщения после оплаты или с подарочного сертификата. Браузер запомнит тебя.
       </p>
 
       <form id="access-form">
@@ -591,23 +669,25 @@
             class="input"
             type="text"
             autocomplete="off"
-            placeholder="Например: ZHIVAYA2026"
+            placeholder="Например: TARTINE2026"
             required
           />
         </div>
         <div id="access-error" class="form-error hidden"></div>
-        <button type="submit" class="btn btn--primary" style="width: 100%;">Открыть Урок №1</button>
+        <button type="submit" class="btn btn--primary" style="width: 100%;">Открыть доступ</button>
       </form>
 
-      <div style="margin-top: 14px; text-align: center;" data-demo-only>
-        <button type="button" class="btn btn--soft btn--sm" id="demo-code-fill">
-          Подставить тестовый код (ZHIVAYA2026)
+      <div style="margin-top: 14px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;" data-demo-only>
+        <button type="button" class="btn btn--ghost btn--sm" id="demo-code-base">
+          Тест: Базовый
+        </button>
+        <button type="button" class="btn btn--soft btn--sm" id="demo-code-pro">
+          Тест: Расширенный
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Тост-уведомление -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script type="module" src="src/js/app.js"></script>

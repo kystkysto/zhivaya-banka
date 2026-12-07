@@ -1,28 +1,33 @@
 /**
  * Хранение прогресса ученицы в localStorage браузера.
- * Все отметки кормления, роста, заметок, температуры, чек-листов и вопросов сохраняются автоматически.
  */
 
-const STORAGE_KEY = 'zhivaya_banka_state_v1';
+const STORAGE_KEY = 'zhivaya_banka_state_v2';
 
 function defaultState() {
   return {
     unlocked: false,
+    tier: 'base', // 'base' | 'pro'
     accessCodeUsed: null,
+    activeModule: 'starter', // 'starter' | 'tartine' | 'bonuses'
     activeDay: 1,
-    startDate: null, // ISO 'YYYY-MM-DD'
-    kitchenTemp: 24,
-    prepDone: {}, // { jar: true, ... }
-    days: {}, // { 1: { fed: true, growth: 'x1.5', note: '...' }, ... }
-    day7Checks: {}, // { doubles: true, ... }
+    portionScale: 'economy', // 'economy' (50 г) | 'classic' (100 г)
+    startDate: null,
+    kitchenTemp: 26,
+    prepDone: {},
+    days: {},
+    day7Checks: {},
     starterName: '',
-    questions: [], // [{ id, date, name, day, temp, text, sentVia }]
+    tartineLoaves: 1, // 1 (375 г муки) | 2 (750 г муки)
+    tartineDone: {}, // { 1: true, ... }
+    tartineFolds: [false, false, false, false],
+    questions: [],
   };
 }
 
 export function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('zhivaya_banka_state_v1');
     if (!raw) return defaultState();
     const parsed = JSON.parse(raw);
     return {
@@ -31,6 +36,11 @@ export function loadState() {
       prepDone: { ...(parsed.prepDone || {}) },
       days: { ...(parsed.days || {}) },
       day7Checks: { ...(parsed.day7Checks || {}) },
+      tartineDone: { ...(parsed.tartineDone || {}) },
+      tartineFolds:
+        Array.isArray(parsed.tartineFolds) && parsed.tartineFolds.length === 4
+          ? parsed.tartineFolds
+          : [false, false, false, false],
       questions: Array.isArray(parsed.questions) ? parsed.questions : [],
     };
   } catch {
@@ -42,13 +52,14 @@ export function saveState(state) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    // Ignore storage quota / private mode errors gracefully
+    // Ignore storage quota errors gracefully
   }
 }
 
 export function resetProgress(state) {
   const fresh = defaultState();
   fresh.unlocked = state.unlocked;
+  fresh.tier = state.tier;
   fresh.accessCodeUsed = state.accessCodeUsed;
   saveState(fresh);
   return fresh;
