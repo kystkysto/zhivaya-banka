@@ -288,6 +288,19 @@ p {
   color: var(--danger);
 }
 
+/* Спокойная редакционная мета-строка вместо кричащих пилюль и капс-бровей */
+.eyebrow-meta {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  letter-spacing: 0.01em;
+}
+
+.eyebrow-meta.is-sage {
+  color: var(--sage);
+  font-weight: 600;
+}
+
 /* Карточки */
 .card {
   background: var(--bg-surface);

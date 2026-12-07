@@ -65,8 +65,8 @@ document.addEventListener('DOMContentLoaded', () => {
     currentView = 'workspace';
     showToast(
       urlAccess.tier === 'pro'
-        ? 'Расширенный доступ открыт! Все модули, тартин и бонусы готовы.'
-        : 'Базовый доступ открыт! Добро пожаловать в дневник закваски.'
+        ? 'Полный доступ открыт: закваска, первый тартин и бонусы.'
+        : 'Доступ открыт. Добро пожаловать в дневник закваски.'
     );
   } else if (state.unlocked) {
     currentView = 'workspace';
@@ -129,7 +129,7 @@ function bindStaticEvents() {
       if (!state.startDate) state.startDate = todayIso();
       saveState(state);
       switchView('workspace');
-      showToast('Открыт полный Расширенный доступ (демо): закваска + тартин + бонусы.');
+      showToast('Открыт полный доступ для просмотра: закваска, тартин и бонусы.');
     });
   });
 
@@ -328,11 +328,7 @@ function renderWhyCards() {
   if (!grid) return;
   grid.innerHTML = WHY_CARDS.map(
     (c) => `
-      <article class="card why-card">
-        <div class="why-card__top">
-          <span class="why-card__icon">${c.icon}</span>
-          <span class="why-card__num">${c.num}</span>
-        </div>
+      <article class="why-row">
         <h3>${escapeHtml(c.title)}</h3>
         <p>${escapeHtml(c.text)}</p>
       </article>
@@ -417,10 +413,9 @@ function renderCalculator() {
   resultsWrap.innerHTML = `
     <div class="calc-results__top">
       <div>
-        <span class="pill pill--sage">Выход: ~${f.totalDough} г (${f.loaves} ${pluralLoaf(f.loaves)} по ~${f.perLoaf} г)</span>
-        <h3 style="font-size: 1.28rem; margin-top: 8px;">${escapeHtml(preset.name)}</h3>
+        <div class="eyebrow-meta tabular">Выход ~${f.totalDough} г · ${f.loaves} ${pluralLoaf(f.loaves)} по ~${f.perLoaf} г · холод ${escapeHtml(preset.coldHours)}</div>
+        <h3 style="font-size: 1.32rem; margin-top: 4px;">${escapeHtml(preset.name)}</h3>
       </div>
-      <span class="pill tabular">Холод: ${escapeHtml(preset.coldHours)}</span>
     </div>
 
     <div class="calc-formula-list">
@@ -495,7 +490,7 @@ function copyCalculatorRecipe() {
   });
 
   const lines = [
-    `🍞 ${preset.name} (${f.loaves} ${pluralLoaf(f.loaves)}, ~${f.totalDough} г теста)`,
+    `${preset.name} (${f.loaves} ${pluralLoaf(f.loaves)}, ~${f.totalDough} г теста)`,
     `• Пшеничная мука: ${f.whiteFlour} г`,
     f.wholeWheat > 0 ? `• Цельнозерновая мука: ${f.wholeWheat} г` : null,
     `• Вода (${f.hydration}%): ${f.totalWater} г (${f.mainWater} г на автолиз + ${f.reserveWater} г после соли)`,
@@ -555,7 +550,7 @@ function renderLandingPreview() {
         data-preview-day="${d.day}"
       >
         <span class="preview-day-chip__num">${d.shortTitle}</span>
-        <span class="preview-day-chip__label">${d.video ? '🎬 ' : ''}${shortTopic(d.day)}</span>
+        <span class="preview-day-chip__label">${shortTopic(d.day)}${d.video ? ' · ▶' : ''}</span>
       </button>
     `
   ).join('');
@@ -570,14 +565,14 @@ function renderLandingPreview() {
   const active = STAGES.find((d) => d.day === landingPreviewDay) || STAGES[0];
   panelContainer.innerHTML = `
     <div>
-      <span class="pill pill--accent preview-day-panel__ratio">${active.shortTitle} (${active.timingHint}) · ${active.ratio}</span>
-      <h3>${escapeHtml(active.title)}</h3>
+      <div class="eyebrow-meta">${active.shortTitle} (${active.timingHint}) · ${active.ratio}</div>
+      <h3 style="margin-top: 6px;">${escapeHtml(active.title)}</h3>
       <p>${escapeHtml(active.insideJar)}</p>
     </div>
     <div class="preview-day-panel__lock">
-      <strong>Внутри Рабочей зоны этого этапа:</strong>
+      <strong>Внутри этапа:</strong>
       <span>
-        Граммы на 50 г и 100 г муки, правило шага назад с ржаной мукой${active.video ? ', короткое видео-ориентир' : ''} и трекер роста.
+        Граммовки на 50 г и 100 г муки, правило шага назад с ржаной мукой${active.video ? ', короткое видео-ориентир' : ''} и трекер роста.
       </span>
       <a href="#pricing" class="btn btn--primary btn--sm">Выбрать тариф</a>
     </div>
@@ -637,7 +632,7 @@ function renderWorkspaceHeader() {
   setText('#ws-progress-pct', `${pct}%`);
   setText(
     '#ws-tier-badge',
-    state.tier === 'pro' ? 'Расширенный доступ · Всё открыто' : 'Базовый доступ · Закваска с нуля'
+    state.tier === 'pro' ? 'Расширенный доступ' : 'Базовый доступ'
   );
 
   const fill = document.getElementById('ws-progress-fill');
@@ -659,16 +654,16 @@ function renderModuleSwitcher() {
   const isPro = state.tier === 'pro';
 
   const modules = [
-    { id: 'starter', kicker: 'Модуль 1 · В обоих тарифах', title: '🫙 Выводим закваску (7 этапов)' },
+    { id: 'starter', kicker: '7 этапов', title: 'Закваска с нуля' },
     {
       id: 'tartine',
-      kicker: isPro ? 'Модуль 2 · Открыто' : 'Модуль 2 · В Расширенном 🔒',
-      title: '🍞 Первый тартин за 24 часа',
+      kicker: isPro ? '10 шагов · 24 часа' : 'Расширенный тариф',
+      title: 'Первый тартин',
     },
     {
       id: 'bonuses',
-      kicker: isPro ? 'Бонусы · Открыто' : 'Бонусы · В Расширенном 🔒',
-      title: '🥖 Багет, заморозка и остатки',
+      kicker: isPro ? 'Рецепты и шпаргалка' : 'Расширенный тариф',
+      title: 'Багет, заморозка и остатки',
     },
   ];
 
@@ -783,7 +778,7 @@ function renderDayTabs() {
         <span class="day-tab__num">${d.shortTitle}</span>
         <span class="day-tab__date">${escapeHtml(shortTopic(d.day))}</span>
         <span class="day-tab__badges">
-          ${d.video ? '<span class="day-tab__dot" title="Есть видео-ориентир">🎬</span>' : ''}
+          ${d.video ? '<span class="day-tab__dot" title="Есть видео-ориентир">▶</span>' : ''}
           ${isDone ? '<span class="day-tab__dot" title="Выполнено">✓</span>' : ''}
         </span>
       </button>
@@ -824,7 +819,7 @@ function renderActiveDay() {
         </video>
         <div class="video-card__body">
           <div class="video-card__meta">
-            <span>🎬 Видео-ориентир нормы</span>
+            <span>Видео-ориентир</span>
             <span class="tabular">${d.video.duration}</span>
           </div>
           <div class="video-card__title">${escapeHtml(d.video.title)}</div>
@@ -850,19 +845,21 @@ function renderActiveDay() {
   container.innerHTML = `
     <div class="day-stage__header">
       <div>
-        <span class="pill pill--accent">${d.shortTitle} из 7 · ориентир: ${escapeHtml(d.timingHint)}</span>
+        <div class="eyebrow-meta">${d.shortTitle} из 7 · ориентир: ${escapeHtml(d.timingHint)}</div>
         <h2 class="day-stage__title">${escapeHtml(d.title)}</h2>
         <p class="day-stage__subtitle">${escapeHtml(d.subtitle)}</p>
       </div>
-      <div class="day-stage__pills">
-        <span class="pill tabular">${escapeHtml(d.ratio)}</span>
-        <span class="pill">${escapeHtml(d.feedingPerDay)}</span>
-        <span class="pill">⏱ ${escapeHtml(d.task.totalTime)}</span>
+      <div class="day-stage__meta-line tabular">
+        <span>${escapeHtml(d.ratio)}</span>
+        <span>·</span>
+        <span>${escapeHtml(d.feedingPerDay)}</span>
+        <span>·</span>
+        <span>${escapeHtml(d.task.totalTime)}</span>
       </div>
     </div>
 
     <div class="jar-story">
-      <div class="jar-story__label">Что происходит в банке на этом этапе</div>
+      <div class="jar-story__label">Что происходит в банке</div>
       <p class="jar-story__text">${escapeHtml(d.insideJar)}</p>
     </div>
 
@@ -870,7 +867,7 @@ function renderActiveDay() {
       <div class="task-box">
         <div class="task-box__head">
           <h3>Задание этапа</h3>
-          <span class="pill pill--sage tabular">
+          <span class="eyebrow-meta tabular">
             ${state.portionScale === 'classic' ? 'Порция 100 г' : 'Бережная 50 г'}
           </span>
         </div>
@@ -915,7 +912,7 @@ function renderActiveDay() {
     ${stepBackHtml}
 
     <div class="day-tip">
-      <span>💡 <strong>На заметку:</strong> ${escapeHtml(d.tip)}</span>
+      <span><strong>На заметку:</strong> ${escapeHtml(d.tip)}</span>
       ${panicShortcutBtn}
     </div>
 
@@ -924,7 +921,7 @@ function renderActiveDay() {
         <input type="checkbox" id="day-fed-checkbox" ${dayState.fed ? 'checked' : ''} />
         <div>
           <span class="checkin-toggle__title">Этап выполнен — закваска накормлена, резинка стоит</span>
-          <span class="checkin-toggle__sub">Прогресс сохраняется прямо в твоём браузере</span>
+          <span class="checkin-toggle__sub">Отметки и заметки сохраняются автоматически</span>
         </div>
       </label>
 
@@ -966,7 +963,7 @@ function renderActiveDay() {
       ${
         d.day < 7
           ? `<button type="button" class="btn btn--dark btn--sm" id="next-day-btn">К Этапу ${d.day + 1} →</button>`
-          : `<button type="button" class="btn btn--primary btn--sm" id="jump-tartine-btn">Перейти к Модулю 2: Первый тартин →</button>`
+          : `<button type="button" class="btn btn--primary btn--sm" id="jump-tartine-btn">Перейти к первому тартину →</button>`
       }
     </div>
   `;
@@ -1072,10 +1069,10 @@ function renderTartineModule() {
   container.innerHTML = `
     <div class="card tartine-head-card">
       <div>
-        <span class="pill pill--sage">Модуль 2 · Выполнено ${doneCount} из 10 шагов</span>
-        <h2 style="font-size: clamp(1.55rem, 2.8vw, 2.1rem); margin: 10px 0 8px;">Первый тартин за 24 часа</h2>
+        <div class="eyebrow-meta tabular">Выполнено ${doneCount} из 10 шагов</div>
+        <h2 style="font-size: clamp(1.55rem, 2.8vw, 2.1rem); margin: 6px 0 8px;">Первый тартин за 24 часа</h2>
         <p style="color: var(--ink-secondary); font-size: 0.95rem;">
-          Классическая формула на 90% пшеничной + 10% цельнозерновой муки. Отмечай каждый шаг прямо в процессе — браузер всё запомнит.
+          Классическая формула на 90% пшеничной и 10% цельнозерновой муки. Отмечай шаги прямо по ходу замеса.
         </p>
 
         <div class="scale-switcher__btns" style="margin-top: 14px;">
@@ -1146,14 +1143,14 @@ function renderTartineModule() {
               <label class="tartine-step__check">
                 <input type="checkbox" data-tartine-step="${s.step}" ${done ? 'checked' : ''} />
                 <div>
-                  <span class="pill pill--accent" style="margin-bottom: 6px;">Шаг ${s.step} · ${escapeHtml(s.timeTag)}</span>
+                  <div class="eyebrow-meta" style="margin-bottom: 4px;">Шаг ${s.step} · ${escapeHtml(s.timeTag)}</div>
                   <h3>${escapeHtml(s.title)}</h3>
                 </div>
               </label>
             </div>
             <p>${escapeHtml(s.body)}</p>
             ${foldsHtml}
-            <div class="tartine-step__tip">💡 ${escapeHtml(s.tip)}</div>
+            <div class="tartine-step__tip"><strong>Подсказка:</strong> ${escapeHtml(s.tip)}</div>
           </article>
         `;
       }).join('')}
@@ -1207,9 +1204,8 @@ function renderBonusesModule() {
       ${BONUS_RECIPES.map(
         (b) => `
           <article class="card bonus-card">
-            <span class="pill pill--accent">${escapeHtml(b.badge)}</span>
+            <div class="eyebrow-meta">${escapeHtml(b.badge)} · ${escapeHtml(b.meta)}</div>
             <h3>${escapeHtml(b.title)}</h3>
-            <p style="font-size: 0.86rem; font-weight: 600; color: var(--sage); margin-bottom: 8px;">${escapeHtml(b.meta)}</p>
             <p style="color: var(--ink-secondary); font-size: 0.95rem;">${escapeHtml(b.summary)}</p>
             <ul>
               ${b.points.map((pt) => `<li>${escapeHtml(pt)}</li>`).join('')}
@@ -1219,7 +1215,7 @@ function renderBonusesModule() {
       ).join('')}
 
       <article class="card bonus-card">
-        <span class="pill pill--sage">Мини-шпаргалка · Ни грамма в мусорку</span>
+        <div class="eyebrow-meta">Шпаргалка</div>
         <h3>Куда деть остатки закваски за 15 минут</h3>
         <p style="color: var(--ink-secondary); font-size: 0.94rem;">
           Как только закваска вышла на приятный кисломолочный запах (с Этапа 5 и дальше), остатки после кормлений превращаются в быстрые домашние перекусы:
@@ -1228,7 +1224,7 @@ function renderBonusesModule() {
           ${DISCARD_RECIPES.map(
             (r) => `
               <div class="discard-card">
-                <span class="pill" style="align-self: flex-start;">⏱ ${escapeHtml(r.time)}</span>
+                <div class="eyebrow-meta tabular">${escapeHtml(r.time)}</div>
                 <h4>${escapeHtml(r.title)}</h4>
                 <div class="discard-card__ing">${escapeHtml(r.ingredients)}</div>
                 <p>${escapeHtml(r.steps)}</p>
@@ -1253,7 +1249,7 @@ function renderUpgradeGate(title, desc) {
         </a>
         ${
           CONFIG.demoMode
-            ? `<button type="button" class="btn btn--soft" data-unlock-demo-pro>Открыть в демо-режиме</button>`
+            ? `<button type="button" class="btn btn--soft" data-unlock-demo-pro>Посмотреть пример</button>`
             : ''
         }
       </div>
@@ -1279,13 +1275,13 @@ function renderFinaleBlockMarkup() {
   const displayName = (state.starterName || '').trim() || 'Клава';
 
   return `
-    <div class="card finale-card" id="day7-finale">
-      <span class="pill ${allReady ? 'pill--sage' : 'pill--accent'}">
-        ${allReady ? '🎉 Закваска сдала экзамен и готова к тесту!' : `Экзамен готовности · отмечено ${checkedCount} из ${DAY7_CHECKLIST.length}`}
-      </span>
-      <h3 style="font-size: 1.5rem; margin-top: 10px;">Чек-лист готовности закваски к первому тартину</h3>
+    <div class="finale-block" id="day7-finale">
+      <div class="eyebrow-meta ${allReady ? 'is-sage' : ''}">
+        ${allReady ? 'Закваска сдала экзамен и готова к тесту' : `Экзамен готовности · отмечено ${checkedCount} из ${DAY7_CHECKLIST.length}`}
+      </div>
+      <h3 style="font-size: 1.5rem; margin-top: 6px;">Чек-лист готовности закваски к первому тартину</h3>
       <p style="color: var(--ink-secondary); margin-top: 6px; font-size: 0.94rem;">
-        Проверь банку на пике (через 5–6 часов после кормления 1:2:2). Если все 4 пункта совпадают — смело открывай Модуль 2!
+        Проверь банку на пике (через 5–6 часов после кормления 1:2:2). Если все 4 пункта совпадают — пора печь!
       </p>
 
       <div class="finale-checklist">
@@ -1384,9 +1380,11 @@ function renderPanicSection() {
           aria-expanded="${isOpen}"
         >
           <div class="panic-item__head-text">
-            <div>
-              <span class="pill ${isDanger ? 'pill--danger' : 'pill--amber'}">${escapeHtml(card.badge)}</span>
-            </div>
+            ${
+              isDanger
+                ? '<div><span class="pill pill--danger">Важно · Безопасность</span></div>'
+                : `<span class="eyebrow-meta">${escapeHtml(card.badge)}</span>`
+            }
             <span class="panic-item__title">${escapeHtml(card.title)}</span>
           </div>
           <span class="panic-item__chevron" aria-hidden="true">▾</span>
@@ -1415,7 +1413,7 @@ function renderPanicSection() {
                   </video>
                   <div class="video-card__body">
                     <div class="video-card__meta">
-                      <span>🎬 Видео-ориентир «Анти-паника»</span>
+                      <span>Видео-разбор</span>
                       <span class="tabular">${card.video.duration}</span>
                     </div>
                     <div class="video-card__title">${escapeHtml(card.video.title)}</div>
@@ -1547,7 +1545,7 @@ function renderSavedQuestions() {
         <div class="saved-question-item">
           <div class="saved-question-item__meta">
             ${escapeHtml(q.date)} · ${escapeHtml(q.day)} · ${escapeHtml(q.temp)} ·
-            ${q.sentVia === 'webhook' ? '✓ доставлено автору' : 'сохранено локально'}
+            ${q.sentVia === 'webhook' ? '✓ отправлено' : 'готово к отправке'}
           </div>
           <div style="margin-bottom: 8px;">${escapeHtml(q.text)}</div>
           ${
