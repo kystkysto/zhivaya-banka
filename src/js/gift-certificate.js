@@ -13,7 +13,7 @@ export function downloadGiftCertificate({ tierId, recipientName, senderNote, pro
   if (!ctx) return false;
 
   const tier = tierId === 'base' ? CONFIG.tiers.base : CONFIG.tiers.pro;
-  const toName = (recipientName || 'Для тебя').trim().slice(0, 32);
+  const toName = (recipientName || 'Кате').trim().slice(0, 32);
   const note =
     (senderNote || 'Пусть на твоей кухне всегда пахнет домом, уютом и свежим хлебом по утрам.').trim().slice(0, 140);
   const code = (promoCode || (tierId === 'base' ? 'ZHIVAYA2026' : 'GIFT2026')).toUpperCase();
@@ -68,7 +68,7 @@ export function downloadGiftCertificate({ tierId, recipientName, senderNote, pro
   // Кому подарок
   ctx.fillStyle = '#9A8470';
   ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-  ctx.fillText('ЭТОТ ПОДАРОК ДЛЯ', 540, 845);
+  ctx.fillText('ПОДАРОК К НОВОМУ ГОДУ · КОМУ:', 540, 845);
 
   ctx.fillStyle = '#2A1F18';
   ctx.font = 'italic 700 66px Georgia, "Times New Roman", serif';

@@ -18,7 +18,8 @@ function defaultState() {
     days: {},
     day7Checks: {},
     starterName: '',
-    tartineLoaves: 1, // 1 (375 г муки) | 2 (750 г муки)
+    tartineLoaves: 1, // 1 (350 г муки) | 2 (750 г муки)
+    tartineHydration: 70, // 70 | 74
     tartineDone: {}, // { 1: true, ... }
     tartineFolds: [false, false, false, false],
     questions: [],

@@ -19,10 +19,10 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="src/styles/tokens.css?v=3" />
-  <link rel="stylesheet" href="src/styles/base.css?v=3" />
-  <link rel="stylesheet" href="src/styles/landing.css?v=3" />
-  <link rel="stylesheet" href="src/styles/workspace.css?v=3" />
+  <link rel="stylesheet" href="src/styles/tokens.css?v=4" />
+  <link rel="stylesheet" href="src/styles/base.css?v=4" />
+  <link rel="stylesheet" href="src/styles/landing.css?v=4" />
+  <link rel="stylesheet" href="src/styles/workspace.css?v=4" />
 </head>
 <body>
   <!-- =======================================================
@@ -128,10 +128,10 @@
     <section class="landing-section" id="calculator">
       <div class="container">
         <div class="section-head">
-          <h2>Калькулятор хлеба на закваске</h2>
+          <h2>Калькулятор тартина на закваске</h2>
           <p>
-            Выбери вид хлеба, вес муки и время утреннего старта — ниже появятся точные граммовки
-            (с вводом воды в два этапа) и расписание на сутки, чтобы не печь хлеб в 3 часа ночи.
+            Выбери влажность, вес муки и время утреннего старта — ниже появятся точные граммовки
+            (с учётом 100% муки и воды в два этапа) и расписание на сутки, чтобы не печь хлеб в 3 часа ночи.
           </p>
         </div>
 
@@ -243,14 +243,14 @@
       </div>
     </section>
 
-    <!-- Интерактивное превью 7 этапов -->
+    <!-- Интерактивное превью программы (витрина для всех) -->
     <section class="landing-section">
       <div class="container">
         <div class="section-head">
-          <h2>Как закваска оживает — 7 этапов в своём темпе</h2>
+          <h2>Что внутри программы — 7 этапов в своём темпе</h2>
           <p>
-            У всех разная кухня, поэтому путь занимает 7–12 дней. Идём не по календарю, а по знакам
-            в банке: от 100% ржаного старта до сильной пшеничной закваски 1:2:2.
+            Короткий обзор содержания перед покупкой: подробные граммовки, видео-ориентиры и пошаговые
+            задания каждого этапа открываются внутри после оплаты.
           </p>
         </div>
 
@@ -313,8 +313,8 @@
               </p>
               <ul class="pricing-list">
                 <li><strong>Всё из тарифа «Базовый»</strong> (дневник, видео-ориентиры, Анти-паника, ТГ-разборы)</li>
-                <li><strong>Первый тартин за 24 часа</strong> — 10 шагов с чек-листами, трекером 4 обминок, секретом льняной ткани и выпечкой с паром</li>
-                <li><strong>Дополнительные рецепты:</strong> хрустящий багет на закваске + хлеб долгой холодной ферментации и заморозка впрок</li>
+                <li><strong>Первый тартин за 24 часа</strong> — 10 шагов с динамическим расчётом на 1 или 2 буханки, трекером 4 обминок, секретом льняной ткани и выпечкой с паром</li>
+                <li><strong>Долгая холодная ферментация и заморозка впрок</strong> — как печь на неделю вперёд с хрустящей корочкой каждое утро</li>
                 <li><strong>Шпаргалка «Куда деть остатки закваски за 15 минут»</strong> (крекеры, оладьи, лепёшка на сковороде)</li>
               </ul>
             </div>
@@ -336,15 +336,15 @@
           </article>
         </div>
 
-        <!-- Подарочный сертификат -->
+        <!-- Подарочный сертификат к Новому году -->
         <div class="gift-section" id="gift-section">
           <div>
-            <div class="eyebrow-meta" style="color: #7D5E38;">Подарочный сертификат</div>
-            <h3 style="font-size: clamp(1.5rem, 3vw, 2.05rem); margin: 8px 0 10px;">
-              Подари близкому человеку эстетичное хобби и запах свежего хлеба по утрам
+            <div class="gift-ny-badge">Подари друзьям и близким сертификат к Новому году</div>
+            <h3 style="font-size: clamp(1.5rem, 3vw, 2.05rem); margin: 12px 0 10px;">
+              Эстетичное хобби и запах свежего хлеба по утрам — вместо дежурных подарков
             </h3>
             <p style="color: var(--ink-secondary); font-size: 0.95rem; margin-bottom: 18px;">
-              Идеальный подарок подруге, сестре, маме или коллеге. После оплаты ты сразу получаешь
+              Идеальный новогодний подарок подруге, сестре, маме или коллеге. После оплаты ты сразу получаешь
               кашемирово-бежевую электронную открытку с личным пожеланием и промокодом — остаётся
               только переслать в мессенджер или распечатать.
             </p>
@@ -356,7 +356,7 @@
 
             <div class="field">
               <label for="gift-recipient-input">Кому дарим? (подставится на открытку)</label>
-              <input id="gift-recipient-input" class="input" type="text" maxlength="32" value="Кати" placeholder="Например: Любимой сестре Кате" />
+              <input id="gift-recipient-input" class="input" type="text" maxlength="32" value="Кате" placeholder="Например: Кате или Любимой сестре" />
             </div>
 
             <div class="field">
@@ -380,18 +380,27 @@
             </div>
           </div>
 
-          <div class="gift-card-preview" aria-label="Превью подарочного сертификата">
-            <div class="gift-card-preview__kicker">Подарочный сертификат</div>
-            <div class="gift-card-preview__brand" data-brand-name>Живая банка</div>
-            <div style="font-size: 0.78rem; color: var(--ink-muted);">Эстетичное хобби и ритуал свежего хлеба</div>
-            <div class="gift-card-preview__to" id="gift-preview-to">Кати</div>
-            <p class="gift-card-preview__note" id="gift-preview-note">
-              «Пусть на твоей кухне всегда пахнет уютом, тишиной и свежим хлебом по утрам.»
-            </p>
-            <div class="gift-card-preview__tier" id="gift-preview-tier">
-              Расширенный: Закваска + Первый хлеб и бонусы · 2 490 ₽
+          <div class="gift-visual-col">
+            <div class="gift-photo-frame">
+              <img
+                src="assets/images/gift-newyear.jpg"
+                alt="Свежий домашний тартин на деревянном столе рядом с еловым венком и крафтовыми подарками"
+              />
             </div>
-            <span class="gift-card-preview__code" id="gift-preview-code">GIFT2026</span>
+
+            <div class="gift-card-preview" aria-label="Превью подарочного сертификата">
+              <div class="gift-card-preview__kicker">Новогодний сертификат</div>
+              <div class="gift-card-preview__brand" data-brand-name>Живая банка</div>
+              <div style="font-size: 0.78rem; color: var(--ink-muted);">Эстетичное хобби и ритуал свежего хлеба</div>
+              <div class="gift-card-preview__to" id="gift-preview-to">Кате</div>
+              <p class="gift-card-preview__note" id="gift-preview-note">
+                «Пусть на твоей кухне всегда пахнет уютом, тишиной и свежим хлебом по утрам.»
+              </p>
+              <div class="gift-card-preview__tier" id="gift-preview-tier">
+                Расширенный: Закваска + Первый хлеб и бонусы · 2 490 ₽
+              </div>
+              <span class="gift-card-preview__code" id="gift-preview-code">GIFT2026</span>
+            </div>
           </div>
         </div>
       </div>
@@ -679,6 +688,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="src/js/app.js?v=3"></script>
+  <script type="module" src="src/js/app.js?v=4"></script>
 </body>
 </html>

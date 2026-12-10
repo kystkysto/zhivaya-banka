@@ -509,7 +509,7 @@
 
 .calc-presets {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
   margin-bottom: 24px;
 }
@@ -791,6 +791,35 @@
   grid-template-columns: 1.05fr 0.95fr;
   gap: 30px;
   align-items: center;
+}
+
+.gift-ny-badge {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: #2C4231;
+  color: #F7EFE2;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.gift-visual-col {
+  display: grid;
+  gap: 16px;
+}
+
+.gift-photo-frame {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid #D7C4A9;
+  box-shadow: 0 12px 30px rgba(42, 31, 24, 0.1);
+}
+
+.gift-photo-frame img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
 }
 
 .gift-card-preview {

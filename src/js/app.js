@@ -6,7 +6,8 @@ import {
   WHY_CARDS,
   BREAD_PRESETS,
   calculateBreadFormula,
-  TARTINE_STEPS,
+  getTartineFormula,
+  getTartineSteps,
   BONUS_RECIPES,
   DISCARD_RECIPES,
 } from '../data/bread.js';
@@ -39,7 +40,7 @@ const calcState = {
 // Локальное состояние конструктора подарочного сертификата
 const giftState = {
   tierId: 'pro',
-  recipientName: 'Кати',
+  recipientName: 'Кате',
   senderNote: 'Пусть на твоей кухне всегда пахнет уютом, тишиной и свежим хлебом по утрам.',
 };
 
@@ -266,7 +267,7 @@ function bindStaticEvents() {
   document.getElementById('gift-download-btn')?.addEventListener('click', () => {
     downloadGiftCertificate({
       tierId: giftState.tierId,
-      recipientName: giftState.recipientName || 'Для тебя',
+      recipientName: giftState.recipientName || 'Кате',
       senderNote: giftState.senderNote,
       promoCode: giftState.tierId === 'base' ? 'ZHIVAYA2026' : 'GIFT2026',
     });
@@ -370,9 +371,9 @@ function renderCalculator() {
 
   if (quickFlourWrap) {
     const weights = [
-      { g: 375, label: '375 г · 1 буханка' },
-      { g: 500, label: '500 г · большая' },
-      { g: 750, label: '750 г · 2 буханки' },
+      { g: 350, label: '350 г · 1 тартин' },
+      { g: 500, label: '500 г · большой' },
+      { g: 750, label: '750 г · 2 тартина' },
       { g: 1000, label: '1000 г · семье' },
     ];
     quickFlourWrap.innerHTML = weights
@@ -422,7 +423,7 @@ function renderCalculator() {
       <div class="calc-formula-row">
         <div>
           Пшеничная мука (в/с или 1 сорт)
-          <small>${100 - preset.wholeWheatPct}% от всей муки</small>
+          <small>${100 - preset.wholeWheatPct}% (общая мука всегда = 100%)</small>
         </div>
         <strong class="tabular">${f.whiteFlour} г</strong>
       </div>
@@ -441,8 +442,8 @@ function renderCalculator() {
       }
       <div class="calc-formula-row">
         <div>
-          Вода некипячёная (${f.hydration}% — вводим в 2 этапа!)
-          <small>Сначала ${f.mainWater} г на автолиз + ${f.reserveWater} г в резерв после соли</small>
+          Вода некипячёная (${f.hydration}% — в 2 этапа)
+          <small>${f.mainWater} г сразу на автолиз · ${f.reserveWater} г отложить (доливать только по ощущениям!)</small>
         </div>
         <strong class="tabular">${f.totalWater} г</strong>
       </div>
@@ -525,7 +526,7 @@ function renderGiftBuilder() {
 
 function renderGiftPreviewOnly() {
   const tier = giftState.tierId === 'base' ? CONFIG.tiers.base : CONFIG.tiers.pro;
-  setText('#gift-preview-to', (giftState.recipientName || 'Для тебя').trim());
+  setText('#gift-preview-to', (giftState.recipientName || 'Кате').trim());
   setText(
     '#gift-preview-note',
     `«${(giftState.senderNote || 'Пусть на твоей кухне всегда пахнет домом и свежим хлебом по утрам.').trim()}»`
@@ -565,14 +566,14 @@ function renderLandingPreview() {
   const active = STAGES.find((d) => d.day === landingPreviewDay) || STAGES[0];
   panelContainer.innerHTML = `
     <div>
-      <div class="eyebrow-meta">${active.shortTitle} (${active.timingHint}) · ${active.ratio}</div>
+      <div class="eyebrow-meta">Открытое содержание · ${active.shortTitle} из 7 (${active.timingHint})</div>
       <h3 style="margin-top: 6px;">${escapeHtml(active.title)}</h3>
-      <p>${escapeHtml(active.insideJar)}</p>
+      <p>${escapeHtml(active.teaser)}</p>
     </div>
     <div class="preview-day-panel__lock">
-      <strong>Внутри этапа:</strong>
+      <strong>Откроется после оплаты:</strong>
       <span>
-        Граммовки на 50 г и 100 г муки, правило шага назад с ржаной мукой${active.video ? ', короткое видео-ориентир' : ''} и трекер роста.
+        Подробные граммы на 50 г и 100 г муки, пошаговые действия${active.video ? ', короткое видео-ориентир' : ''} и трекер роста.
       </span>
       <a href="#pricing" class="btn btn--primary btn--sm">Выбрать тариф</a>
     </div>
@@ -662,8 +663,8 @@ function renderModuleSwitcher() {
     },
     {
       id: 'bonuses',
-      kicker: isPro ? 'Рецепты и шпаргалка' : 'Расширенный тариф',
-      title: 'Багет, заморозка и остатки',
+      kicker: isPro ? 'Шпаргалки и заготовка' : 'Расширенный тариф',
+      title: 'Заморозка и остатки за 15 мин',
     },
   ];
 
@@ -1048,7 +1049,7 @@ function renderTartineModule() {
 
   if (state.tier !== 'pro') {
     container.innerHTML = renderUpgradeGate(
-      'Модуль 2: Первый тартин за 24 часа (10 шагов)',
+      'Первый тартин за 24 часа (10 шагов)',
       'Пошаговая выпечка твоего первого хрустящего тартина в обычной духовке: автолиз, 2-этапная вода, 4 обминки Stretch & Fold, глютеновое окно, секрет льняной ткани и пар на двух противнях.'
     );
     bindUpgradeGateEvents(container);
@@ -1056,15 +1057,10 @@ function renderTartineModule() {
   }
 
   const loaves = state.tartineLoaves === 2 ? 2 : 1;
-  const flour = loaves === 2 ? 750 : 375;
-  const white = Math.round(flour * 0.9);
-  const ww = flour - white;
-  const waterTotal = Math.round(flour * 0.74);
-  const waterReserve = loaves === 2 ? 45 : 25;
-  const waterMain = waterTotal - waterReserve;
-  const starter = Math.round(flour * 0.2);
-  const salt = loaves === 2 ? 16 : 8;
-  const doneCount = TARTINE_STEPS.filter((s) => state.tartineDone[s.step]).length;
+  const hydration = state.tartineHydration === 74 ? 74 : 70;
+  const f = getTartineFormula(loaves, hydration);
+  const steps = getTartineSteps(f);
+  const doneCount = steps.filter((s) => state.tartineDone[s.step]).length;
 
   container.innerHTML = `
     <div class="card tartine-head-card">
@@ -1072,36 +1068,49 @@ function renderTartineModule() {
         <div class="eyebrow-meta tabular">Выполнено ${doneCount} из 10 шагов</div>
         <h2 style="font-size: clamp(1.55rem, 2.8vw, 2.1rem); margin: 6px 0 8px;">Первый тартин за 24 часа</h2>
         <p style="color: var(--ink-secondary); font-size: 0.95rem;">
-          Классическая формула на 90% пшеничной и 10% цельнозерновой муки. Отмечай шаги прямо по ходу замеса.
+          Классическая формула на 90% пшеничной и 10% цельнозерновой муки. Все граммы в шагах ниже подстраиваются автоматически.
         </p>
 
         <div class="scale-switcher__btns" style="margin-top: 14px;">
           <button type="button" class="scale-btn ${loaves === 1 ? 'is-active' : ''}" data-tartine-loaves="1">
-            1 буханка (~700 г · 375 г муки)
+            1 буханка (~670 г · 350 г муки)
           </button>
           <button type="button" class="scale-btn ${loaves === 2 ? 'is-active' : ''}" data-tartine-loaves="2">
             2 буханки (~1.4 кг · 750 г муки)
           </button>
         </div>
 
+        <div class="scale-switcher__btns" style="margin-top: 8px;">
+          <button type="button" class="scale-btn ${hydration === 70 ? 'is-active' : ''}" data-tartine-hyd="70">
+            70% воды (для старта)
+          </button>
+          <button type="button" class="scale-btn ${hydration === 74 ? 'is-active' : ''}" data-tartine-hyd="74">
+            74% воды (воздушнее)
+          </button>
+        </div>
+
         <div class="tartine-formula-strip">
           <div class="tartine-stat">
-            <strong class="tabular">${white} + ${ww} г</strong>
-            <span>Мука (в/с + ЦЗ)</span>
+            <strong class="tabular">${f.white} + ${f.ww} г</strong>
+            <span>Мука — 100% (90% в/с + 10% ЦЗ)</span>
           </div>
           <div class="tartine-stat">
-            <strong class="tabular">${waterMain} + ${waterReserve} г</strong>
-            <span>Вода (74% в 2 этапа)</span>
+            <strong class="tabular">${f.waterMain} + ${f.waterReserve} г</strong>
+            <span>Вода ${f.hyd}% (${f.waterReserve} г отложить на 2-й этап)</span>
           </div>
           <div class="tartine-stat">
-            <strong class="tabular">${starter} г</strong>
+            <strong class="tabular">${f.starter} г</strong>
             <span>Закваска (20%)</span>
           </div>
           <div class="tartine-stat">
-            <strong class="tabular">${salt} г</strong>
+            <strong class="tabular">${f.salt} г</strong>
             <span>Соль (~2.1%)</span>
           </div>
         </div>
+
+        <p style="font-size: 0.84rem; color: var(--ink-muted); margin-top: 12px;">
+          Ориентируйся на эти пропорции в % (мука всегда берётся за 100%, от неё считаются вода, закваска и соль) — так легко пересчитать граммы на любое количество буханок.
+        </p>
       </div>
 
       <div style="border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border);">
@@ -1114,7 +1123,7 @@ function renderTartineModule() {
     </div>
 
     <div class="tartine-steps-list">
-      ${TARTINE_STEPS.map((s) => {
+      ${steps.map((s) => {
         const done = Boolean(state.tartineDone[s.step]);
         const foldsHtml = s.hasFoldTracker
           ? `
@@ -1165,6 +1174,14 @@ function renderTartineModule() {
     });
   });
 
+  container.querySelectorAll('[data-tartine-hyd]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.tartineHydration = Number(btn.dataset.tartineHyd);
+      saveState(state);
+      renderTartineModule();
+    });
+  });
+
   container.querySelectorAll('[data-tartine-step]').forEach((cb) => {
     cb.addEventListener('change', (e) => {
       state.tartineDone[Number(e.target.dataset.tartineStep)] = e.target.checked;
@@ -1193,7 +1210,7 @@ function renderBonusesModule() {
   if (state.tier !== 'pro') {
     container.innerHTML = renderUpgradeGate(
       'Бонусы Расширенного тарифа',
-      'Хрустящий багет на закваске, техника долгой холодной ферментации и умной заморозки хлеба впрок, плюс мини-шпаргалка «Куда деть остатки закваски за 15 минут».'
+      'Техника долгой холодной ферментации и умной заморозки хлеба впрок, плюс мини-шпаргалка «Куда деть остатки закваски за 15 минут».'
     );
     bindUpgradeGateEvents(container);
     return;
