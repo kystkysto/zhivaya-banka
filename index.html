@@ -19,12 +19,22 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="src/styles/tokens.css?v=4" />
-  <link rel="stylesheet" href="src/styles/base.css?v=4" />
-  <link rel="stylesheet" href="src/styles/landing.css?v=4" />
-  <link rel="stylesheet" href="src/styles/workspace.css?v=4" />
+  <link rel="stylesheet" href="src/styles/tokens.css?v=5" />
+  <link rel="stylesheet" href="src/styles/base.css?v=5" />
+  <link rel="stylesheet" href="src/styles/landing.css?v=5" />
+  <link rel="stylesheet" href="src/styles/workspace.css?v=5" />
 </head>
 <body>
+  <!-- =======================================================
+       НОВОГОДНЯЯ СТРОКА В САМОМ ВЕРХУ ВИТРИНЫ
+       ======================================================= -->
+  <div class="ny-ribbon" id="ny-ribbon">
+    <div class="container ny-ribbon__inner">
+      <span>К Новому году: подари друзьям и близким сертификат с именной открыткой</span>
+      <a href="#gift-section" class="ny-ribbon__link">Оформить подарок →</a>
+    </div>
+  </div>
+
   <!-- =======================================================
        ШАПКА
        ======================================================= -->
@@ -40,6 +50,7 @@
 
       <!-- Кнопки на Витрине -->
       <div class="topbar__actions" id="topbar-landing-actions">
+        <a href="#gift-section" class="btn btn--ghost btn--sm topbar__hide-mobile">В подарок к НГ</a>
         <a href="#calculator" class="btn btn--ghost btn--sm topbar__hide-mobile">Калькулятор</a>
         <button type="button" class="btn btn--ghost btn--sm" data-action="open-access-modal">
           Войти по коду
@@ -85,10 +96,8 @@
 
           <div class="hero__meta">
             <span>10 минут утром и вечером</span>
-            <span>·</span>
             <span>6 видео-ориентиров</span>
-            <span>·</span>
-            <span>Можно подарить сертификатом</span>
+            <a href="#gift-section" style="color: #243728; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;">Новогодний сертификат в подарок</a>
           </div>
         </div>
 
@@ -104,6 +113,28 @@
             <p class="hero__note-text" data-author-quote>
               «10 минут утром и вечером с банкой — твой личный якорь спокойствия.»
             </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Компактная новогодняя карточка сразу в верхней части витрины -->
+      <div class="container">
+        <div class="ny-top-banner">
+          <img
+            src="assets/images/gift-newyear.jpg"
+            alt="Домашний тартин и еловый венок на деревянном столе"
+            class="ny-top-banner__img"
+          />
+          <div class="ny-top-banner__body">
+            <div class="ny-top-banner__kicker">Подарок к Новому году</div>
+            <h2>Подари друзьям и близким сертификат с именной открыткой</h2>
+            <p>
+              Эстетичное хобби и запах свежего хлеба по утрам — красивая кашемирово-бежевая открытка с твоим
+              пожеланием и промокодом готова сразу после оплаты.
+            </p>
+          </div>
+          <div class="ny-top-banner__cta">
+            <a href="#gift-section" class="btn btn--dark">Создать открытку →</a>
           </div>
         </div>
       </div>
@@ -688,6 +719,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="src/js/app.js?v=4"></script>
+  <script type="module" src="src/js/app.js?v=5"></script>
 </body>
 </html>

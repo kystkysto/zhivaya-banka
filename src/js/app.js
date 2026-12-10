@@ -307,12 +307,14 @@ function renderAll() {
   const workspaceEl = document.getElementById('workspace-view');
   const topbarLandingBtns = document.getElementById('topbar-landing-actions');
   const topbarWsBtns = document.getElementById('topbar-workspace-actions');
+  const nyRibbon = document.getElementById('ny-ribbon');
 
   const isWs = currentView === 'workspace' && state.unlocked;
   landingEl?.classList.toggle('hidden', isWs);
   workspaceEl?.classList.toggle('hidden', !isWs);
   topbarLandingBtns?.classList.toggle('hidden', isWs);
   topbarWsBtns?.classList.toggle('hidden', !isWs);
+  nyRibbon?.classList.toggle('hidden', isWs);
 
   if (isWs) {
     renderWorkspace();
