@@ -1,4 +1,4 @@
-import { CONFIG } from '../config.js';
+import { CONFIG } from '../config.js?v=7';
 import { STAGES } from '../data/days.js';
 import { PANIC_CARDS } from '../data/panic.js';
 import { PREP_ITEMS, DAY7_CHECKLIST, getTempGuidance } from '../data/prep.js';
@@ -21,7 +21,7 @@ import {
 } from './storage.js';
 import { resolveAccessTier, checkUrlAccessKey, normalizeCode } from './access.js';
 import { downloadStarterPassport } from './passport.js';
-import { downloadGiftCertificate } from './gift-certificate.js?v=6';
+import { downloadGiftCertificate } from './gift-certificate.js?v=7';
 
 let state = loadState();
 let currentView = 'landing'; // 'landing' | 'workspace'
@@ -104,7 +104,14 @@ function applyConfigText() {
   setHref('[data-payment-pro]', CONFIG.tiers.pro.paymentUrl);
   setHref('[data-payment-gift]', CONFIG.giftPaymentUrl);
   setHref('[data-tg-link]', CONFIG.telegramChannelUrl);
-  setHref('[data-ig-link]', CONFIG.instagramUrl);
+  document.querySelectorAll('[data-ig-link]').forEach((el) => {
+    if (CONFIG.instagramUrl) {
+      el.setAttribute('href', CONFIG.instagramUrl);
+      el.classList.remove('hidden');
+    } else {
+      el.classList.add('hidden');
+    }
+  });
 
   document.querySelectorAll('[data-demo-only]').forEach((el) => {
     el.classList.toggle('hidden', !CONFIG.demoMode);

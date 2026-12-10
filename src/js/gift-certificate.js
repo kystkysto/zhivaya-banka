@@ -1,4 +1,4 @@
-import { CONFIG } from '../config.js';
+import { CONFIG } from '../config.js?v=7';
 
 /**
  * Генератор подарочного сертификата (1080x1920 PNG) в эстетике «тихая роскошь»:

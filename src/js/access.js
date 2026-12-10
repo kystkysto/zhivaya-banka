@@ -1,4 +1,4 @@
-import { CONFIG } from '../config.js';
+import { CONFIG } from '../config.js?v=7';
 
 /**
  * Проверка ключа доступа с определением уровня тарифа ('base' | 'pro' | null).

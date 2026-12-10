@@ -23,7 +23,7 @@ XFADE = 0.75
 VIDEOS = [
     {
         "name": "intro",
-        "tag": "ВВОДНОЕ · 7 ДНЕЙ С ЖИВОЙ БАНКОЙ",
+        "tag": "ВВОДНОЕ · БОНВИВАН · СВОЯ ЗАКВАСКА",
         "clips": [
             {
                 "img": "hero-kitchen.jpg",
