@@ -21,7 +21,7 @@ import {
 } from './storage.js';
 import { resolveAccessTier, checkUrlAccessKey, normalizeCode } from './access.js';
 import { downloadStarterPassport } from './passport.js';
-import { downloadGiftCertificate } from './gift-certificate.js';
+import { downloadGiftCertificate } from './gift-certificate.js?v=6';
 
 let state = loadState();
 let currentView = 'landing'; // 'landing' | 'workspace'

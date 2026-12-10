@@ -71,7 +71,7 @@ export function downloadGiftCertificate({ tierId, recipientName, senderNote, pro
   ctx.fillText('ПОДАРОК К НОВОМУ ГОДУ · КОМУ:', 540, 845);
 
   ctx.fillStyle = '#2A1F18';
-  ctx.font = 'italic 700 66px Georgia, "Times New Roman", serif';
+  setFittedFont(ctx, toName, 'italic 700', 'Georgia, "Times New Roman", serif', 66, 36, 760);
   ctx.fillText(toName, 540, 932);
 
   // Личное пожелание (перенос по строкам)
@@ -79,9 +79,9 @@ export function downloadGiftCertificate({ tierId, recipientName, senderNote, pro
   ctx.font = 'italic 400 32px Georgia, "Times New Roman", serif';
   drawWrappedText(ctx, `«${note}»`, 540, 1025, 720, 48);
 
-  // Блок тарифа
+  // Блок тарифа (с гарантированными отступами слева/справа)
   ctx.fillStyle = '#F5ECE0';
-  roundRect(ctx, 168, 1210, 744, 150, 22);
+  roundRect(ctx, 148, 1208, 784, 156, 22);
   ctx.fill();
   ctx.strokeStyle = '#DFCDBA';
   ctx.lineWidth = 1.5;
@@ -89,11 +89,11 @@ export function downloadGiftCertificate({ tierId, recipientName, senderNote, pro
 
   ctx.fillStyle = '#9C7B52';
   ctx.font = '600 21px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-  ctx.fillText('ОТКРЫВАЕТ ПОЛНЫЙ ДОСТУП', 540, 1262);
+  ctx.fillText('ОТКРЫВАЕТ ПОЛНЫЙ ДОСТУП', 540, 1260);
 
   ctx.fillStyle = '#2A1F18';
-  ctx.font = '600 30px Georgia, "Times New Roman", serif';
-  ctx.fillText(tier.name, 540, 1316);
+  setFittedFont(ctx, tier.name, '600', 'Georgia, "Times New Roman", serif', 28, 20, 710);
+  ctx.fillText(tier.name, 540, 1318);
 
   // Блок промокода
   ctx.fillStyle = '#231A14';
@@ -170,6 +170,16 @@ function drawMinimalistEmblem(ctx, cx, cy) {
   });
 
   ctx.restore();
+}
+
+function setFittedFont(ctx, text, weightStyle, family, maxPx, minPx, maxWidth) {
+  let size = maxPx;
+  while (size > minPx) {
+    ctx.font = `${weightStyle} ${size}px ${family}`;
+    if (ctx.measureText(text).width <= maxWidth) break;
+    size -= 1;
+  }
+  ctx.font = `${weightStyle} ${size}px ${family}`;
 }
 
 function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
